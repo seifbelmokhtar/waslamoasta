@@ -198,7 +198,7 @@ final class AdminService
         return Database::all(
             'SELECT r.*, u.email AS reporter_email FROM register_reports r
              LEFT JOIN users u ON u.id = r.reporter_user_id
-             ORDER BY FIELD(r.verification_status, \'REPORTED\', \'UNDER_VERIFICATION\', \'VERIFIED\', \'UNCONFIRMED\'),
+             ORDER BY CASE r.verification_status WHEN \'REPORTED\' THEN 1 WHEN \'UNDER_VERIFICATION\' THEN 2 WHEN \'VERIFIED\' THEN 3 WHEN \'UNCONFIRMED\' THEN 4 ELSE 99 END,
                       r.created_at DESC'
         );
     }
@@ -208,7 +208,7 @@ final class AdminService
         return Database::all(
             'SELECT q.*, u.email AS requester_email FROM reception_requests q
              LEFT JOIN users u ON u.id = q.requester_user_id
-             ORDER BY FIELD(q.status, \'SUBMITTED\', \'UNDER_REVIEW\', \'ACCEPTED\'), q.created_at DESC'
+             ORDER BY CASE q.status WHEN \'SUBMITTED\' THEN 1 WHEN \'UNDER_REVIEW\' THEN 2 WHEN \'ACCEPTED\' THEN 3 ELSE 99 END, q.created_at DESC'
         );
     }
 
@@ -221,7 +221,7 @@ final class AdminService
              FROM identity_disclosure_reports d
              LEFT JOIN complaints c ON c.id = d.complaint_id
              LEFT JOIN register_reports rr ON rr.id = d.register_report_id
-             ORDER BY FIELD(d.status, \'SUBMITTED\', \'UNDER_REVIEW\', \'REVIEWED\'), d.created_at DESC'
+             ORDER BY CASE d.status WHEN \'SUBMITTED\' THEN 1 WHEN \'UNDER_REVIEW\' THEN 2 WHEN \'REVIEWED\' THEN 3 ELSE 99 END, d.created_at DESC'
         );
     }
 }

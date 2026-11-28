@@ -121,7 +121,9 @@ final class Auth
         try {
             $max = Settings::getInt('security.max_login_attempts', 5);
             $windowMinutes = Settings::getInt('security.lockout_minutes', 15);
-            $window = 'NOW() - INTERVAL ' . $windowMinutes . ' MINUTE';
+            $window = Database::driver() === 'pgsql'
+                ? "NOW() - INTERVAL '" . $windowMinutes . " minutes'"
+                : 'NOW() - INTERVAL ' . $windowMinutes . ' MINUTE';
             // W-07 (audit): failures count for the (identifier, ip) PAIR, so five
             // wrong attempts from one stranger cannot lock the account for
             // everyone else. A separate per-IP ceiling catches credential-stuffing

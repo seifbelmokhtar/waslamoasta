@@ -27,7 +27,7 @@ final class AppointmentController
             'requests' => Database::all(
                 'SELECT r.*, u.full_name AS requester_name
                  FROM reception_requests r LEFT JOIN users u ON u.id=r.requester_user_id
-                 ORDER BY FIELD(r.status,"SUBMITTED","UNDER_REVIEW","ACCEPTED","PROPOSED_ALTERNATIVE","CONFIRMED","COMPLETED","REJECTED","CANCELLED"), r.created_at DESC'
+                 ORDER BY CASE r.status WHEN \'SUBMITTED\' THEN 1 WHEN \'UNDER_REVIEW\' THEN 2 WHEN \'ACCEPTED\' THEN 3 WHEN \'PROPOSED_ALTERNATIVE\' THEN 4 WHEN \'CONFIRMED\' THEN 5 WHEN \'COMPLETED\' THEN 6 WHEN \'REJECTED\' THEN 7 WHEN \'CANCELLED\' THEN 8 ELSE 99 END, r.created_at DESC'
             ),
             'appointments' => Database::all(
                 'SELECT a.*, r.reference AS request_ref, r.subject
@@ -52,11 +52,13 @@ final class AppointmentController
                 if (strtotime($at) <= time()) {
                     throw new AppException('val.date.past');
                 }
-                Database::run(
-                    'INSERT INTO appointment_slots (slot_at, location, capacity, created_by) VALUES (?,?,?,?)
-                     ON DUPLICATE KEY UPDATE location=VALUES(location), capacity=VALUES(capacity), is_active=1',
-                    [date('Y-m-d H:i:s', strtotime($at)), (string) ($_POST['location'] ?? ''), max(1, (int) ($_POST['capacity'] ?? 1)), $actor]
-                );
+                $params = [date('Y-m-d H:i:s', strtotime($at)), (string) ($_POST['location'] ?? ''), max(1, (int) ($_POST['capacity'] ?? 1)), $actor];
+                $upsert = Database::driver() === 'pgsql'
+                    ? 'INSERT INTO appointment_slots (slot_at, location, capacity, created_by) VALUES (?,?,?,?)
+                       ON CONFLICT (slot_at) DO UPDATE SET location=EXCLUDED.location, capacity=EXCLUDED.capacity, is_active=1'
+                    : 'INSERT INTO appointment_slots (slot_at, location, capacity, created_by) VALUES (?,?,?,?)
+                       ON DUPLICATE KEY UPDATE location=VALUES(location), capacity=VALUES(capacity), is_active=1';
+                Database::run($upsert, $params);
                 Logger::audit($actor, 'slot.create', 'appointment_slot', 0, ['at' => $at]);
             } elseif ($action === 'propose') {
                 ReceptionService::propose($requestId, (int) $actor, (string) ($_POST['scheduled_at'] ?? ''), (string) ($_POST['location'] ?? '') ?: null);

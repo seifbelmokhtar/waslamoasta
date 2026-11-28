@@ -144,11 +144,12 @@ final class TechnicalService
             || !in_array($space, ['citizen', 'administration', 'mediateur', 'technical_admin'], true)) {
             throw new AppException('val.in');
         }
-        Database::run(
-            'INSERT INTO role_space_permissions (role, space, allowed) VALUES (?,?,?)
-             ON DUPLICATE KEY UPDATE allowed = VALUES(allowed)',
-            [$role, $space, $allowed ? 1 : 0]
-        );
+        $upsert = Database::driver() === 'pgsql'
+            ? 'INSERT INTO role_space_permissions (role, space, allowed) VALUES (?,?,?)
+               ON CONFLICT (role, space) DO UPDATE SET allowed = EXCLUDED.allowed'
+            : 'INSERT INTO role_space_permissions (role, space, allowed) VALUES (?,?,?)
+               ON DUPLICATE KEY UPDATE allowed = VALUES(allowed)';
+        Database::run($upsert, [$role, $space, $allowed ? 1 : 0]);
         Logger::audit(Rbac::userId() ?? null, 'permission.update', 'role_space_permissions', null,
             ['role' => $role, 'space' => $space, 'allowed' => $allowed]);
     }
@@ -194,47 +195,74 @@ final class TechnicalService
         }
         $file = $dir . '/wasla-backup-' . date('Ymd-His') . '.sql';
         $pdo = Database::pdo();
+        $out = "-- WASLA backup " . date('c') . "\n";
 
-        // W-22: the dump targets the CONFIGURED database, never a hardcoded name
-        $dbName = (string) ($GLOBALS['wasla_config']['db']['name'] ?? 'wasla');
-        $out = "-- WASLA backup " . date('c') . "\n"
-             . "SET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS = 0;\nUSE `{$dbName}`;\n\n";
-        $tables = $pdo->query('SHOW TABLES')->fetchAll(\PDO::FETCH_COLUMN);
-        foreach ($tables as $table) {
-            $t = (string) $table;
-            $create = $pdo->query("SHOW CREATE TABLE `{$t}`")->fetch(\PDO::FETCH_NUM);
-            $out .= "DROP TABLE IF EXISTS `{$t}`;\n" . ((string) $create[1]) . ";\n\n";
-            // W-22: explicit column list EXCLUDING generated columns (a
-            // positional INSERT over a virtual column fails on restore), and
-            // batched reads so a large table never loads in one shot
-            $cols = array_map(
-                static fn ($c): string => '`' . $c['COLUMN_NAME'] . '`',
-                Database::all(
-                    // MariaDB 10.6 returns NULL for ordinary columns; MySQL ''
-                    "SELECT COLUMN_NAME FROM information_schema.columns
-                     WHERE table_schema = DATABASE() AND table_name = ?
-                       AND COALESCE(GENERATION_EXPRESSION, '') = ''",
-                    [$t]
-                )
+        if (Database::driver() === 'pgsql') {
+            $out .= "-- PostgreSQL data dump (generated columns excluded).\n\n";
+            $tables = Database::all(
+                "SELECT table_name FROM information_schema.tables
+                 WHERE table_schema='public' AND table_type='BASE TABLE' ORDER BY table_name"
             );
-            $colList = implode(',', $cols);
-            for ($offset = 0; true; $offset += 500) {
-                $rows = Database::all("SELECT {$colList} FROM `{$t}` LIMIT 500 OFFSET {$offset}");
-                if ($rows === []) {
-                    break;
+            foreach ($tables as $table) {
+                $t = (string) $table['table_name'];
+                $cols = array_map(
+                    static fn ($c): string => '"' . $c['column_name'] . '"',
+                    Database::all(
+                        "SELECT column_name FROM information_schema.columns
+                         WHERE table_schema='public' AND table_name=? AND is_generated='NEVER'
+                         ORDER BY ordinal_position",
+                        [$t]
+                    )
+                );
+                if ($cols === []) { continue; }
+                $colList = implode(',', $cols);
+                for ($offset = 0; true; $offset += 500) {
+                    $rows = Database::all("SELECT {$colList} FROM \"{$t}\" ORDER BY 1 LIMIT 500 OFFSET {$offset}");
+                    if ($rows === []) { break; }
+                    foreach ($rows as $row) {
+                        $vals = array_map(
+                            static fn ($v): string => $v === null ? 'NULL' : $pdo->quote((string) $v),
+                            array_values($row)
+                        );
+                        $out .= "INSERT INTO \"{$t}\" ({$colList}) VALUES (" . implode(',', $vals) . ");\n";
+                    }
                 }
-                foreach ($rows as $row) {
-                    $vals = array_map(
-                        static fn ($v): string => $v === null ? 'NULL'
-                            : $pdo->quote((string) $v),
-                        array_values($row)
-                    );
-                    $out .= "INSERT INTO `{$t}` ({$colList}) VALUES (" . implode(',', $vals) . ");\n";
-                }
+                $out .= "\n";
             }
-            $out .= "\n";
+        } else {
+            // W-22: the dump targets the CONFIGURED database, never a hardcoded name
+            $dbName = (string) ($GLOBALS['wasla_config']['db']['name'] ?? 'wasla');
+            $out .= "SET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS = 0;\nUSE `{$dbName}`;\n\n";
+            $tables = $pdo->query('SHOW TABLES')->fetchAll(\PDO::FETCH_COLUMN);
+            foreach ($tables as $table) {
+                $t = (string) $table;
+                $create = $pdo->query("SHOW CREATE TABLE `{$t}`")->fetch(\PDO::FETCH_NUM);
+                $out .= "DROP TABLE IF EXISTS `{$t}`;\n" . ((string) $create[1]) . ";\n\n";
+                $cols = array_map(
+                    static fn ($c): string => '`' . $c['COLUMN_NAME'] . '`',
+                    Database::all(
+                        "SELECT COLUMN_NAME FROM information_schema.columns
+                         WHERE table_schema = DATABASE() AND table_name = ?
+                           AND COALESCE(GENERATION_EXPRESSION, '') = ''",
+                        [$t]
+                    )
+                );
+                $colList = implode(',', $cols);
+                for ($offset = 0; true; $offset += 500) {
+                    $rows = Database::all("SELECT {$colList} FROM `{$t}` LIMIT 500 OFFSET {$offset}");
+                    if ($rows === []) { break; }
+                    foreach ($rows as $row) {
+                        $vals = array_map(
+                            static fn ($v): string => $v === null ? 'NULL' : $pdo->quote((string) $v),
+                            array_values($row)
+                        );
+                        $out .= "INSERT INTO `{$t}` ({$colList}) VALUES (" . implode(',', $vals) . ");\n";
+                    }
+                }
+                $out .= "\n";
+            }
+            $out .= "SET FOREIGN_KEY_CHECKS = 1;\n";
         }
-        $out .= "SET FOREIGN_KEY_CHECKS = 1;\n";
         if (@file_put_contents($file, $out) === false) {
             throw new \RuntimeException('cannot write backup file');
         }

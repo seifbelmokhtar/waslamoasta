@@ -2,9 +2,9 @@
 declare(strict_types=1);
 
 /**
- * One-time hosted installer for Vercel / container deployments.
- * Applies migrations 001, 002, 004 and 005 (never the demo migration 003)
- * and creates the first technical administrator from ADMIN_EMAIL / ADMIN_PASSWORD.
+ * One-time hosted installer for PostgreSQL (Neon / Vercel Marketplace).
+ * Applies migrations 001, 002, 004 and 005 (never demo data) and creates the
+ * first technical administrator from ADMIN_EMAIL / ADMIN_PASSWORD.
  */
 
 if (PHP_SAPI !== 'cli') {
@@ -15,25 +15,15 @@ if (PHP_SAPI !== 'cli') {
 require dirname(__DIR__) . '/app/Core/Autoloader.php';
 App\Core\Autoloader::register();
 
-$required = ['DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASS', 'ADMIN_EMAIL', 'ADMIN_PASSWORD'];
-foreach ($required as $key) {
-    $value = getenv($key);
-    if ($value === false || $value === '') {
-        fwrite(STDERR, "Missing environment variable: {$key}\n");
-        exit(2);
-    }
+$pgUrl = getenv('POSTGRES_URL_NON_POOLING');
+if ($pgUrl === false || $pgUrl === '') {
+    $pgUrl = getenv('POSTGRES_URL');
 }
+$email = strtolower(trim((string) (getenv('ADMIN_EMAIL') ?: '')));
+$password = (string) (getenv('ADMIN_PASSWORD') ?: '');
 
-$host = (string) getenv('DB_HOST');
-$port = (string) (getenv('DB_PORT') ?: '3306');
-$name = (string) getenv('DB_NAME');
-$user = (string) getenv('DB_USER');
-$pass = (string) getenv('DB_PASS');
-$email = strtolower(trim((string) getenv('ADMIN_EMAIL')));
-$password = (string) getenv('ADMIN_PASSWORD');
-
-if (preg_match('/^[A-Za-z0-9_]{1,64}$/', $name) !== 1) {
-    fwrite(STDERR, "DB_NAME must contain only letters, digits and underscores.\n");
+if ($pgUrl === false || $pgUrl === '') {
+    fwrite(STDERR, "Missing environment variable: POSTGRES_URL\n");
     exit(2);
 }
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -45,22 +35,36 @@ if (strlen($password) < 12) {
     exit(2);
 }
 
-try {
-    $pdo = new PDO(
-        "mysql:host={$host};port={$port};dbname={$name};charset=utf8mb4",
-        $user, $pass,
-        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_EMULATE_PREPARES => false]
-    );
-    $pdo->exec('SET NAMES utf8mb4');
+$u = parse_url($pgUrl);
+$query = [];
+parse_str((string) ($u['query'] ?? ''), $query);
+$pgHost = (string) ($u['host'] ?? '');
+$endpoint = explode('.', $pgHost)[0];
+$dsn = sprintf(
+    "pgsql:host=%s;port=%s;dbname=%s;sslmode=%s;options='%s'",
+    $pgHost,
+    (string) ($u['port'] ?? '5432'),
+    ltrim((string) ($u['path'] ?? ''), '/'),
+    (string) ($query['sslmode'] ?? 'require'),
+    str_replace(["'", ';'], ["\\'", '\\;'], (string) ($query['options'] ?? ('endpoint=' . $endpoint)))
+);
 
-    $migrations = ['001_initial_schema.sql', '002_reference_seed.sql', '004_audit_hardening.sql', '005_digital_services.sql'];
+try {
+    $pdo = new PDO($dsn, (string) ($u['user'] ?? ''), (string) ($u['pass'] ?? ''), [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_EMULATE_PREPARES => false,
+        PDO::ATTR_STRINGIFY_FETCHES => false,
+    ]);
+
+    $hasLedger = (bool) $pdo->query(
+        "SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='schema_migrations'"
+    )->fetchColumn();
     $known = [];
-    $hasLedger = $pdo->query("SHOW TABLES LIKE 'schema_migrations'")->fetchColumn() !== false;
     if ($hasLedger) {
         $known = array_map('strval', $pdo->query('SELECT version FROM schema_migrations')->fetchAll(PDO::FETCH_COLUMN));
     }
 
-    foreach ($migrations as $file) {
+    foreach (['001_initial_schema.sql', '002_reference_seed.sql', '004_audit_hardening.sql', '005_digital_services.sql'] as $file) {
         $version = substr($file, 0, 3);
         if ($hasLedger && in_array($version, $known, true)) {
             fwrite(STDOUT, "Skipped {$version} (already applied)\n");
@@ -74,19 +78,12 @@ try {
         fwrite(STDOUT, "Applied {$version}\n");
     }
 
-    $check = $pdo->prepare('SELECT id FROM users WHERE email = ? LIMIT 1');
-    $check->execute([$email]);
-    if ($check->fetchColumn() === false) {
-        $insert = $pdo->prepare(
-            'INSERT INTO users (email, password_hash, role, full_name, status) VALUES (?,?, "technical_admin", "Technical Administrator", "active")'
-        );
-        $insert->execute([$email, App\Core\Auth::hashPassword($password)]);
-        fwrite(STDOUT, "Created technical administrator: {$email}\n");
-    } else {
-        fwrite(STDOUT, "Administrator already exists; no account changed.\n");
-    }
+    $stmt = $pdo->prepare('INSERT INTO users (email, password_hash, role, full_name, status) VALUES (?,?, \'technical_admin\', \'Technical Administrator\', \'active\') ON CONFLICT (email) DO NOTHING');
+    $stmt->execute([$email, App\Core\Auth::hashPassword($password)]);
+    fwrite(STDOUT, $stmt->rowCount() > 0 ? "Created administrator: {$email}\n" : "Administrator already exists.\n");
 
-    fwrite(STDOUT, "Hosted installation complete. Ensure WASLA_INSTALLED=1 is set in Vercel.\n");
+    $tables = (int) $pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='public'")->fetchColumn();
+    fwrite(STDOUT, "Hosted installation complete. Tables: {$tables}\n");
 } catch (Throwable $e) {
     fwrite(STDERR, 'Installation failed: ' . $e->getMessage() . "\n");
     exit(1);

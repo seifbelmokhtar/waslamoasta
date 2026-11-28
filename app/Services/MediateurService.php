@@ -260,7 +260,7 @@ final class MediateurService
             'SELECT r.id, r.reference, r.administration_name, r.statement_type, r.reported_availability,
                     r.verification_status, r.created_at
              FROM register_reports r
-             ORDER BY FIELD(r.verification_status, \'REPORTED\', \'UNDER_VERIFICATION\', \'VERIFIED\', \'UNCONFIRMED\'),
+             ORDER BY CASE r.verification_status WHEN \'REPORTED\' THEN 1 WHEN \'UNDER_VERIFICATION\' THEN 2 WHEN \'VERIFIED\' THEN 3 WHEN \'UNCONFIRMED\' THEN 4 ELSE 99 END,
                       r.created_at DESC'
         );
     }
@@ -276,7 +276,7 @@ final class MediateurService
              LEFT JOIN appointments a ON a.id = (
                 SELECT id FROM appointments WHERE reception_request_id = q.id
                 ORDER BY created_at DESC LIMIT 1)
-             ORDER BY FIELD(q.status, 'SUBMITTED','UNDER_REVIEW','ACCEPTED','PROPOSED_ALTERNATIVE','CONFIRMED','SCHEDULED'),
+             ORDER BY CASE q.status WHEN 'SUBMITTED' THEN 1 WHEN 'UNDER_REVIEW' THEN 2 WHEN 'ACCEPTED' THEN 3 WHEN 'PROPOSED_ALTERNATIVE' THEN 4 WHEN 'CONFIRMED' THEN 5 WHEN 'SCHEDULED' THEN 6 ELSE 99 END,
                       q.created_at DESC"
         );
     }

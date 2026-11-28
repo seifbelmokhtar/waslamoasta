@@ -43,12 +43,16 @@ final class StatisticsService
     /** Monthly evolution for the last 12 months. */
     public static function byMonth(): array
     {
-        return Database::all(
-            "SELECT DATE_FORMAT(created_at, '%Y-%m') AS month, COUNT(*) AS total
-             FROM complaints
-             WHERE created_at >= (NOW() - INTERVAL 12 MONTH)
-             GROUP BY month ORDER BY month"
-        );
+        $sql = Database::driver() === 'pgsql'
+            ? "SELECT TO_CHAR(created_at, 'YYYY-MM') AS month, COUNT(*) AS total
+               FROM complaints
+               WHERE created_at >= (NOW() - INTERVAL '12 months')
+               GROUP BY 1 ORDER BY 1"
+            : "SELECT DATE_FORMAT(created_at, '%Y-%m') AS month, COUNT(*) AS total
+               FROM complaints
+               WHERE created_at >= (NOW() - INTERVAL 12 MONTH)
+               GROUP BY month ORDER BY month";
+        return Database::all($sql);
     }
 
     /** Register reports by administration (most-signalled, M-07). */

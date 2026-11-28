@@ -51,21 +51,47 @@ $configFile = BASE_PATH . '/config/config.php';
 $GLOBALS['wasla_config'] = is_file($configFile) ? require $configFile : [];
 
 // Vercel / container fallback: configuration comes from environment variables.
-if ($GLOBALS['wasla_config'] === [] && getenv('DB_HOST') !== false) {
+// Neon Postgres exposes POSTGRES_URL; plain MySQL deployments expose DB_*.
+if ($GLOBALS['wasla_config'] === [] && (getenv('POSTGRES_URL') !== false || getenv('DB_HOST') !== false)) {
     $storage = (string) (getenv('WASLA_STORAGE') ?: (sys_get_temp_dir() . '/waslamoasta-storage'));
     foreach (['', '/logs', '/uploads', '/backups', '/documents', '/cache'] as $sub) {
         $dir = $storage . $sub;
         if (!is_dir($dir)) { @mkdir($dir, 0700, true); }
     }
-    $GLOBALS['wasla_config'] = [
-        'db' => [
+    $dbConfig = [];
+    $pgUrl = getenv('POSTGRES_URL_NON_POOLING');
+    if ($pgUrl === false || $pgUrl === '') {
+        $pgUrl = getenv('POSTGRES_URL');
+    }
+    if ($pgUrl !== false && $pgUrl !== '') {
+        $u = parse_url($pgUrl);
+        $query = [];
+        parse_str((string) ($u['query'] ?? ''), $query);
+        $pgHost = (string) ($u['host'] ?? '');
+        $endpoint = explode('.', $pgHost)[0];
+        $dbConfig = [
+            'driver' => 'pgsql',
+            'host' => $pgHost,
+            'port' => (string) ($u['port'] ?? '5432'),
+            'name' => ltrim((string) ($u['path'] ?? ''), '/'),
+            'user' => (string) ($u['user'] ?? ''),
+            'pass' => (string) ($u['pass'] ?? ''),
+            'sslmode' => (string) ($query['sslmode'] ?? 'require'),
+            'options' => (string) ($query['options'] ?? ('endpoint=' . $endpoint)),
+        ];
+    } else {
+        $dbConfig = [
+            'driver' => 'mysql',
             'host' => (string) getenv('DB_HOST'),
             'port' => (string) (getenv('DB_PORT') ?: '3306'),
             'name' => (string) (getenv('DB_NAME') ?: ''),
             'user' => (string) (getenv('DB_USER') ?: ''),
             'pass' => (string) (getenv('DB_PASS') !== false ? getenv('DB_PASS') : ''),
             'charset' => 'utf8mb4',
-        ],
+        ];
+    }
+    $GLOBALS['wasla_config'] = [
+        'db' => $dbConfig,
         'app' => [
             'env' => (string) (getenv('APP_ENV') ?: 'prod'),
             'log_path' => $storage . '/logs',

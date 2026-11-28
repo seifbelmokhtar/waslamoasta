@@ -17,12 +17,14 @@ final class RateLimiter
     {
         $aligned = date('Y-m-d H:i:s', (int) (floor(time() / max(1, $windowSeconds)) * $windowSeconds));
         try {
-            Database::run(
-                'INSERT INTO rate_limits (bucket, key_hash, window_start, hits)
-                 VALUES (?, ?, ?, 1)
-                 ON DUPLICATE KEY UPDATE hits = hits + 1',
-                [$bucket, hash('sha256', $key), $aligned]
-            );
+            $upsert = Database::driver() === 'pgsql'
+                ? 'INSERT INTO rate_limits (bucket, key_hash, window_start, hits)
+                   VALUES (?, ?, ?, 1)
+                   ON CONFLICT (bucket, key_hash, window_start) DO UPDATE SET hits = rate_limits.hits + 1'
+                : 'INSERT INTO rate_limits (bucket, key_hash, window_start, hits)
+                   VALUES (?, ?, ?, 1)
+                   ON DUPLICATE KEY UPDATE hits = hits + 1';
+            Database::run($upsert, [$bucket, hash('sha256', $key), $aligned]);
             return (int) (Database::val(
                 'SELECT hits FROM rate_limits WHERE bucket = ? AND key_hash = ? AND window_start = ?',
                 [$bucket, hash('sha256', $key), $aligned]

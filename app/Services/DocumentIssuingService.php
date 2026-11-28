@@ -40,8 +40,11 @@ final class DocumentIssuingService
     private static function nextDocRef(): string
     {
         $y = date('Y');
+        $expr = Database::driver() === 'pgsql'
+            ? 'CAST(RIGHT(document_ref,6) AS INTEGER)'
+            : 'CAST(SUBSTRING(document_ref,-6) AS SIGNED)';
         $n = (int) (Database::val(
-            "SELECT COALESCE(MAX(CAST(SUBSTRING(document_ref,-6) AS UNSIGNED)),0)+1
+            "SELECT COALESCE(MAX({$expr}),0)+1
              FROM issued_documents WHERE document_ref LIKE ?",
             ['WASLA-DOC-' . $y . '-%']
         ) ?? 1);

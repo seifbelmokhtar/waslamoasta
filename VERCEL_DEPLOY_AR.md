@@ -38,11 +38,11 @@ git push -u origin main
 
 | المتغير | الوصف |
 |---|---|
-| `DB_HOST` | مضيف MySQL مُدار |
-| `DB_PORT` | المنفذ، غالباً `3306` |
-| `DB_NAME` | اسم قاعدة البيانات |
-| `DB_USER` | مستخدم قاعدة البيانات |
-| `DB_PASS` | كلمة مرور قاعدة البيانات |
+| `POSTGRES_HOST` | مضيف MySQL مُدار |
+| `POSTGRES_PORT` | المنفذ، غالباً `3306` |
+| `POSTGRES_DATABASE` | اسم قاعدة البيانات |
+| `POSTGRES_USER` | مستخدم قاعدة البيانات |
+| `POSTGRES_PASSWORD` | كلمة مرور قاعدة البيانات |
 | `WASLA_INSTALLED=1` | يعني أن قاعدة البيانات جاهزة |
 | `WASLA_STORAGE` | مسار مؤقت للسجلات/المرفقات، الافتراضي `/tmp/waslamoasta-storage` |
 | `APP_ENV=prod` | بيئة التشغيل |
@@ -53,13 +53,13 @@ git push -u origin main
 
 ## 5. تجهيز قاعدة البيانات المُدارة
 
-بعد توفر `DB_*`، شغّل محلياً:
+بعد توفر `POSTGRES_*`، شغّل محلياً:
 
 ```bash
 # PowerShell
-$env:DB_HOST="..."; $env:DB_NAME="..."; $env:DB_USER="..."; $env:DB_PASS="..."
+$env:POSTGRES_HOST="..."; $env:POSTGRES_DATABASE="..."; $env:POSTGRES_USER="..."; $env:POSTGRES_PASSWORD="..."
 $env:ADMIN_EMAIL="admin@your-domain"; $env:ADMIN_PASSWORD="strong-password"
-php tools/install-hosted.php
+php tools/install-hosted.php (يقرأ POSTGRES_URL تلقائياً من .env.local)
 ```
 
 الأداة تطبّق `001`, `002`, `004`, `005` فقط، ولا تحمل بيانات تجريبية.

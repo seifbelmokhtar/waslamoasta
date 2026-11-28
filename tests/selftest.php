@@ -18,14 +18,10 @@ use App\Core\InstallLock;
 use App\Core\RateLimiter;
 use App\Services\TokenService;
 
-require dirname(__DIR__) . '/app/Core/Autoloader.php';
-require dirname(__DIR__) . '/app/Core/helpers.php';
-Autoloader::register();
-define('BASE_PATH', dirname(__DIR__));
+require dirname(__DIR__) . '/app/bootstrap.php';
 
-$GLOBALS['wasla_config'] = require BASE_PATH . '/config/config.php';
-if (!is_array($GLOBALS['wasla_config'])) {
-    fwrite(STDERR, "config.php missing or invalid\n");
+if (!is_array($GLOBALS['wasla_config'] ?? null) || ($GLOBALS['wasla_config'] ?? []) === []) {
+    fwrite(STDERR, "configuration missing (config.php or DB_*/POSTGRES_URL env)\n");
     exit(1);
 }
 
@@ -82,9 +78,14 @@ try {
 check($dbOk, 'database connection (utf8mb4)');
 
 if ($dbOk) {
-    $tables = Database::all('SHOW TABLES');
-    $names = [];
-    foreach ($tables as $t) { $names[] = reset($t); }
+    if (Database::driver() === 'pgsql') {
+        $tables = Database::all("SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE'");
+        $names = array_map(static fn ($t): string => (string) $t['table_name'], $tables);
+    } else {
+        $tables = Database::all('SHOW TABLES');
+        $names = [];
+        foreach ($tables as $t) { $names[] = reset($t); }
+    }
     $expected = ['users', 'complaints', 'register_reports', 'reception_requests', 'identity_disclosure_reports',
         'appointments', 'attachments', 'complaint_responses', 'information_requests', 'reference_tokens',
         'notifications', 'audit_logs', 'security_logs', 'system_settings', 'schema_migrations',
@@ -133,8 +134,9 @@ if ($dbOk) {
     }
     check(preg_match('/CREATE DATABASE|^USE\s+`/m', $mig) !== 1,
         'migrations free of CREATE DATABASE / USE (W-02)');
+    $schemaExpr = Database::driver() === 'pgsql' ? 'current_schema()' : 'DATABASE()';
     check((int) Database::val("SELECT COUNT(*) FROM information_schema.columns
-         WHERE table_schema = DATABASE() AND table_name = 'users' AND column_name = 'session_epoch'") === 1,
+         WHERE table_schema = {$schemaExpr} AND table_name = 'users' AND column_name = 'session_epoch'") === 1,
         'users.session_epoch present (W-20)');
 
     // W-09: reissue must succeed (old secret dies, new one works)

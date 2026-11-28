@@ -11,33 +11,33 @@
 -- =====================================================================
 
 -- ---- Complaint types (ADR-0005) ----
-INSERT INTO `complaint_types` (`code`,`label_ar`,`label_fr`,`sort_order`) VALUES
+INSERT INTO complaint_types (code,label_ar,label_fr,sort_order) VALUES
   ('COMPLAINT','شكوى','Réclamation',1),
   ('ADDITIONAL_CONCERN','إشكال إضافي','Préoccupation complémentaire',2),
   ('REPEATED_COMPLAINT','شكوى متكررة','Réclamation répétée',3);
 
 -- ---- Complaint categories (Part 4.D of the specification) ----
-INSERT INTO `complaint_categories` (`code`,`label_ar`,`label_fr`,`sort_order`) VALUES
+INSERT INTO complaint_categories (code,label_ar,label_fr,sort_order) VALUES
   ('COMPLAINT','شكوى','Réclamation',1),
-  ('RECEPTION_REQUEST','طلب استقبال','Demande d\'audience',2),
+  ('RECEPTION_REQUEST','طلب استقبال','Demande d''audience',2),
   ('REPEATED_COMPLAINT','شكوى متكررة','Réclamation répétée',3),
   ('ADDITIONAL_CONCERN','إشكال إضافي','Préoccupation complémentaire',4),
   ('REGISTER_UNAVAILABLE','سجل الشكاوى غير متاح','Registre de plaintes indisponible',5),
   ('DISCLOSURE_PRESSURE','الضغط للإفصاح عن معلومات شخصية','Pression pour divulguer des informations personnelles',6),
-  ('ADMIN_NO_RESPONSE','عدم استجابة الإدارة','Absence de réponse d\'une administration',7),
+  ('ADMIN_NO_RESPONSE','عدم استجابة الإدارة','Absence de réponse d''une administration',7),
   ('ADMIN_DELAY','تأخير إداري','Retard administratif',8),
   ('GENERAL_CONCERN','إشكال عام','Préoccupation générale',9),
   ('SUGGESTION','اقتراح','Suggestion',10);
 
 -- ---- Role-to-space mapping (D4, initial) ----
-INSERT INTO `role_space_permissions` (`role`,`space`,`allowed`) VALUES
+INSERT INTO role_space_permissions (role,space,allowed) VALUES
   ('citizen','citizen',1),
   ('mediateur','administration',1),
   ('mediateur','mediateur',1),
   ('technical_admin','technical_admin',1);
 
 -- ---- Administrative locations: wilaya 27 + its 32 communes ----
-INSERT INTO `administrative_locations` (`id`,`parent_id`,`code`,`name_ar`,`name_fr`,`type`) VALUES
+INSERT INTO administrative_locations (id,parent_id,code,name_ar,name_fr,type) VALUES
   (1,NULL,'27','مستغانم','Mostaganem','wilaya'),
   (1+1,1,'2701','مستغانم','Mostaganem','commune'),
   (1+2,1,'2702','صيادة','Sayada','commune'),
@@ -74,7 +74,7 @@ INSERT INTO `administrative_locations` (`id`,`parent_id`,`code`,`name_ar`,`name_
 
 -- ---- Default settings (T-03) ----
 -- provisional=1 marks values awaiting institutional validation (L5, B3, BR-14)
-INSERT INTO `system_settings` (`setting_key`,`setting_value`,`value_type`,`description`,`provisional`) VALUES
+INSERT INTO system_settings (setting_key,setting_value,value_type,description,provisional) VALUES
   ('app.name','WASLA','string','Platform display name',0),
   ('app.default_language','ar','string','Default interface language (D8)',0),
   ('app.maintenance_mode','0','bool','Maintenance mode switch',0),
@@ -93,4 +93,4 @@ INSERT INTO `system_settings` (`setting_key`,`setting_value`,`value_type`,`descr
   ('statistics.min_group_size','5','int','Minimum group size before statistics drill-down',1);
 
 -- Record this migration
-INSERT INTO `schema_migrations` (`version`,`name`) VALUES ('002','002_reference_seed.sql');
+INSERT INTO schema_migrations (version,name) VALUES ('002','002_reference_seed.sql');

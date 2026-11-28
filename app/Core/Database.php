@@ -14,23 +14,45 @@ use RuntimeException;
 final class Database
 {
     private static ?PDO $pdo = null;
+    private static string $driver = 'mysql';
+    /** @var \PDOStatement|null Keep the last statement alive for old pdo_pgsql. */
+    private static ?\PDOStatement $lastStatement = null;
 
     /** @param array<string,mixed> $config */
     public static function init(array $config): void
     {
-        $dsn = sprintf(
-            'mysql:host=%s;port=%s;dbname=%s;charset=%s',
-            $config['host'],
-            $config['port'],
-            $config['name'],
-            $config['charset'] ?? 'utf8mb4'
-        );
+        self::$driver = (string) ($config['driver'] ?? 'mysql');
+        if (self::$driver === 'pgsql') {
+            $dsn = sprintf(
+                'pgsql:host=%s;port=%s;dbname=%s;sslmode=%s',
+                $config['host'],
+                $config['port'] ?: '5432',
+                $config['name'],
+                $config['sslmode'] ?? 'require'
+            );
+            if (!empty($config['options'])) {
+                $dsn .= ";options='" . str_replace(["'", ';'], ["\\'", '\\;'], (string) $config['options']) . "'";
+            }
+        } else {
+            $dsn = sprintf(
+                'mysql:host=%s;port=%s;dbname=%s;charset=%s',
+                $config['host'],
+                $config['port'],
+                $config['name'],
+                $config['charset'] ?? 'utf8mb4'
+            );
+        }
         self::$pdo = new PDO($dsn, $config['user'], $config['pass'], [
             PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES   => false,          // SEC-02: real prepared statements
             PDO::ATTR_STRINGIFY_FETCHES  => false,
         ]);
+    }
+
+    public static function driver(): string
+    {
+        return self::$driver;
     }
 
     public static function pdo(): PDO
@@ -57,8 +79,10 @@ final class Database
             $pdo->commit();
             return $result;
         } catch (\Throwable $e) {
+            error_log('DB transaction failed: ' . $e->getMessage());
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                try { $pdo->rollBack(); }
+                catch (\Throwable $rb) { error_log('DB rollback failed: ' . $rb->getMessage()); }
             }
             throw $e;
         }
@@ -67,8 +91,14 @@ final class Database
     /** @param array<string,mixed> $params */
     public static function run(string $sql, array $params = []): \PDOStatement
     {
-        $stmt = self::pdo()->prepare($sql);
-        $stmt->execute($params);
+        try {
+            $stmt = self::pdo()->prepare($sql);
+            $stmt->execute($params);
+        } catch (\PDOException $e) {
+            error_log('SQL failed: ' . preg_replace('/\s+/', ' ', $sql) . ' :: ' . $e->getMessage());
+            throw $e;
+        }
+        self::$lastStatement = $stmt;
         return $stmt;
     }
 
