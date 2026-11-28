@@ -1,0 +1,104 @@
+=== WASLA runtime evidence (audit round 2) — 2026-11-24T15:27:11Z ===
+runtime: static PHP 8.3.14, MariaDB 10.6.18 (port 3307), PHP built-in server
+W-01: demo credentials are random per install (seeded by tools/seed-demo.php, not shipped in SQL)
+PASS  home renders (HTTP 200)
+PASS  tracking form (HTTP 200)
+PASS  tracking form posts to track/result
+PASS  tracking form carries CSRF field
+PASS  form exposes the fragment consumer id (W-13)
+PASS  guest gated: dashboard redirects to login
+PASS  header present: X-Frame-Options: DENY
+PASS  header present: X-Content-Type-Options: nosniff
+PASS  header present: Referrer-Policy: strict-origin-when-cross-origin
+PASS  header present: Content-Security-Policy:
+PASS  anonymous complaint POST redirects to success
+PASS  success panel shows reference
+PASS  success panel shows one-time secret
+PASS  QR URL carries secret in fragment (post-audit fix)
+PASS  QR URL keeps the secret out of query parameters
+PASS  anonymous complaint: audit row has ip=NULL, user_agent=NULL (W-06)
+PASS  GET tracking no longer accepted (redirects to form)
+PASS  POST tracking with correct reference+secret (HTTP 200)
+PASS  tracking with wrong secret fails uniformly (redirect)
+PASS  POST without CSRF token rejected (403)
+PASS  mediateur login (random password from seed-demo) works
+PASS  mediateur dashboard (HTTP 200)
+PASS  statistics render real aggregates (HTTP 200)
+PASS  mediateur blocked from technical space (403 page)
+PASS  GET logout is a no-op redirect
+PASS  session survives GET logout (still authenticated)
+PASS  POST logout succeeds for mediateur (302)
+PASS  session destroyed by POST logout (redirect to login)
+PASS  technical admin login works
+PASS  technical dashboard (HTTP 200)
+PASS  security log viewer (HTTP 200)
+PASS  5 failures from ANOTHER IP do not lock the victim login (W-07)
+PASS  victim session fully functional
+PASS  5 failures from the SAME IP lock that pair (W-07)
+PASS  settings save with 0 rejected (redirect with error flash)
+PASS  security.max_login_attempts unchanged in DB
+PASS  permission save without own technical_admin space rejected
+PASS  technical_admin:technical_admin still allowed=1 (self-lock guard, W-19)
+PASS  citizen logged in before reset (200)
+PASS  tech resets citizen password (302)
+PASS  old citizen session killed on next request (epoch bump, W-20)
+PASS  login with the NEW password works
+PASS  maintenance: guest home is 503
+PASS  maintenance: login page reachable (W-08)
+PASS  maintenance: technical admin stays inside
+PASS  maintenance lifted: home 200 again
+PASS  guest attachment download denied (403)
+PASS  owner downloads complaint attachment (200)
+PASS  owner downloads register-report attachment (200)
+PASS  technical admin downloads any attachment (200)
+PASS  citizen reply with PNG attachment accepted (302, was 405)
+PASS  detail page shows the reply body
+PASS  owner downloads the reply attachment (200)
+PASS  stored PNG differs from source (GD re-encode strips metadata, W-06)
+PASS  additional concern WITHOUT parent_secret rejected (302 err)
+PASS  additional concern WITH correct secret accepted (302)
+PASS  oversized upload shows the too-large message (W-15)
+PASS  session still usable after oversized POST
+PASS  12 concurrent submissions: 12 inserted, 12 distinct references (W-04)
+PASS  13th submission in the hour is flood-blocked with a real message (W-18)
+PASS  custom-named database built by the same migrations: 27 tables, 0 users (W-02/W-01)
+PASS  security log records login failures (SEC-12, IP truncated W-06)
+--- tests/selftest.php (CLI) ---
+PASS  installer self-lock present (D9)
+PASS  storage/uploads exists (web-denied)
+PASS  storage/.htaccess denies web access (ADR-0003)
+PASS  storage/uploads writable (ATT-04)
+PASS  security headers wired centrally via Response (SEC-14)
+PASS  password hashing policy unified via Auth::hashPassword (SEC-01, active algo: bcrypt)
+PASS  rehash-on-login accepts policy hashes (SEC-01)
+PASS  database connection (utf8mb4)
+PASS  schema tables present (27 expected, 27 found)  [all]
+PASS  migrations recorded (001..004 as loaded)  [001,002,003,004]
+PASS  reference seed: 10 categories
+PASS  reference seed: 3 record types
+PASS  reference seed: 32 communes of wilaya 27 (B7)
+PASS  role-space mapping seeded (D4)
+PASS  settings seeded (T-03)
+PASS  password hashing verify (SEC-01)
+PASS  password verify rejects wrong secret
+PASS  attachment exactly-one-owner invariant holds (ATT-07)
+PASS  migrations free of CREATE DATABASE / USE (W-02)
+PASS  users.session_epoch present (W-20)
+PASS  token reissue: old secret revoked, new secret works (W-09, TRK-04)
+PASS  track.js submits the form element, not the field (W-13)
+PASS  rate limiter counts hits per bucket (W-18)
+PASS  reference format WS-YYYY-NNNNNN (TRK-01)  [WS-2026-000142]
+PASS  tracking secret hash path executes (TRK-03)
+PASS  audit insert transactional rollback leaves no row (SEC-11)
+
+selftest: 26 passed, 0 failed
+=== end of runtime evidence ===
+--- backup/restore drill (T-06) ---
+PASS  platform backup created over HTTP (302)
+PASS  backup file exists and is non-empty
+executed 924 statements from restore.sql
+AUDIT-DELTA audit_logs wasla=312 restore=311 (backup.create row written after snapshot — expected)
+tables=27 diff=0
+PASS  restore matches source table-by-table (audit journal drift explained)
+PASS  backup.create recorded in audit_logs (SEC-11)
+--- end of backup/restore drill ---

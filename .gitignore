@@ -1,0 +1,27 @@
+# Secrets / local configuration
+config/config.php
+.env
+.env.*
+!.env.vercel.example
+
+# Runtime data
+storage/installed.lock
+storage/demo-credentials.txt
+storage/logs/*
+!storage/logs/.gitkeep
+storage/backups/*
+!storage/backups/.gitkeep
+storage/uploads/*
+!storage/uploads/.gitkeep
+storage/documents/*
+storage/cache/*
+
+# Vercel / tooling
+.vercel/
+.impeccable/
+node_modules/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp

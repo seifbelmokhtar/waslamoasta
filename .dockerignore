@@ -1,0 +1,17 @@
+.git
+.gitignore
+.vercel
+.env
+.env.*
+!.env.vercel.example
+config/config.php
+storage/installed.lock
+storage/logs
+storage/backups
+storage/uploads
+storage/documents
+storage/cache
+vendor
+node_modules
+.impeccable
+*.md

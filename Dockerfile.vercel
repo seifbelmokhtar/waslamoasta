@@ -1,0 +1,25 @@
+# WASLAMOASTA — Vercel Container Functions (FrankenPHP)
+FROM dunglas/frankenphp:1-php8.4-alpine AS base
+WORKDIR /app
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+ && install-php-extensions pdo_mysql mysqli mbstring fileinfo openssl gd intl zip bcmath \
+ && mkdir -p /tmp/waslamoasta-storage/logs \
+              /tmp/waslamoasta-storage/uploads \
+              /tmp/waslamoasta-storage/backups \
+              /tmp/waslamoasta-storage/documents \
+              /tmp/waslamoasta-storage/cache \
+ && chown -R www-data:www-data /tmp/waslamoasta-storage
+
+FROM base AS dependencies
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+RUN apk add --no-cache unzip
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-interaction --no-progress --optimize-autoloader
+
+FROM base AS runtime
+COPY . /app
+COPY --from=dependencies /app/vendor ./vendor
+COPY Caddyfile /etc/caddy/Caddyfile
+ENV PORT=80
+EXPOSE 80
+CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]

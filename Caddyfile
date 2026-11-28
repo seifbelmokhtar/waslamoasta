@@ -1,0 +1,11 @@
+:{$PORT:80} {
+    root * /app
+    encode zstd gzip
+
+    # Private application paths must never be served directly.
+    @private path /app /app/* /config /config/* /database /database/* /docs /docs/* /lang /lang/* /storage /storage/* /tests /tests/* /tools /tools/* /vendor /vendor/* /.git/* /.env /.env.* /composer.json /composer.lock /Dockerfile.vercel /Caddyfile
+    respond @private 404
+
+    php_server
+    file_server
+}

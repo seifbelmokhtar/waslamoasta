@@ -1,0 +1,4 @@
+qrcode-generator 1.4.4 — bundled copy of js/qrcode.js
+Project: https://github.com/kazuhikoarase/qrcode-generator
+License: MIT — https://github.com/kazuhikoarase/qrcode-generator/blob/master/LICENSE
+Bundled 2026-11-23 for offline use (BR-12: no CDN references).
