@@ -27,8 +27,26 @@ if (($_GET['r'] ?? '') === 'health') {
 }
 
 // ── installer gate (D9) ──
+// install.php is optional: hosted deployments configure the database through
+// environment variables and tools/install-hosted.php. Never redirect to a
+// missing installer, otherwise the front controller loops on itself.
 if (!\App\Core\InstallLock::isInstalled()) {
-    Response::redirect('install.php');
+    if (is_file(BASE_PATH . '/install.php')) {
+        Response::redirect('install.php');
+    }
+    http_response_code(503);
+    header('Content-Type: text/html; charset=utf-8');
+    echo '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
+        . '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        . '<title>WASLAMOASTA — Setup required</title>'
+        . '<style>body{font-family:system-ui,sans-serif;background:#f4f7f5;color:#1c2321;margin:0;padding:3rem 1.25rem;line-height:1.7}'
+        . '.card{max-width:42rem;margin:auto;background:#fff;border:1px solid #d7e0da;border-radius:16px;padding:2rem}'
+        . 'h1{color:#1e3a2c;font-size:1.4rem}code{background:#eaf0ec;padding:.1rem .35rem;border-radius:4px}</style></head><body>'
+        . '<div class="card"><h1>المنصة غير مهيأة / Setup required</h1>'
+        . '<p>لم يتم تهيئة قاعدة البيانات بعد. في بيئة Vercel، أضف متغيرات <code>DB_*</code> و<code>WASLA_INSTALLED=1</code>، ثم شغّل <code>php tools/install-hosted.php</code> مرة واحدة.</p>'
+        . '<p>The database is not configured yet. On Vercel, set the <code>DB_*</code> variables and <code>WASLA_INSTALLED=1</code>, then run <code>php tools/install-hosted.php</code> once.</p>'
+        . '<p>راجع <code>VERCEL_DEPLOY_AR.md</code> / See <code>VERCEL_DEPLOY_AR.md</code>.</p></div></body></html>';
+    exit;
 }
 
 // ── locale (INTL-01): explicit ?lang= wins, else platform default (D8) ──
