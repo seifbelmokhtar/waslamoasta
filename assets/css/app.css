@@ -742,6 +742,10 @@ table.data th { background: var(--surface-alt); color: var(--ink-700); font-weig
 table.data tbody tr:last-child td { border-block-end: 0; }
 .btn { min-block-size: 2.75rem; padding-inline: var(--sp-4); border-radius: var(--radius-md); font-weight: 700; }
 .btn-sm { min-block-size: 2.5rem; }
+/* Touch/narrow: keep the compact visual weight but guarantee a 44x44 hit area. */
+@media (pointer: coarse), (max-width: 640px) {
+  .btn-sm { min-block-size: 44px; min-inline-size: 44px; }
+}
 .btn:active { transform: translateY(1px); }
 .btn-primary { box-shadow: 0 2px 8px rgba(30, 58, 44, .16); }
 .btn-ghost { border-color: var(--wasla-green-200); }
