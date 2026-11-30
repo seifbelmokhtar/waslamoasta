@@ -158,8 +158,8 @@ $docTitle = static function (string $type): string {
           <?= csrf_field() ?>
           <input type="hidden" name="request_id" value="<?= e((string) $rid) ?>">
           <div class="grid grid-3">
-            <div class="field mb-0"><label><?= e(t('med.appointments.datetime')) ?></label><input class="input" type="datetime-local" name="scheduled_at" required></div>
-            <div class="field mb-0"><label><?= e(t('med.appointments.location')) ?></label><input class="input" type="text" name="location"></div>
+            <div class="field mb-0"><label for="appt-scheduled-<?= (int) $rid ?>"><?= e(t('med.appointments.datetime')) ?></label><input class="input" id="appt-scheduled-<?= (int) $rid ?>" type="datetime-local" name="scheduled_at" required></div>
+            <div class="field mb-0"><label for="appt-location-<?= (int) $rid ?>"><?= e(t('med.appointments.location')) ?></label><input class="input" id="appt-location-<?= (int) $rid ?>" type="text" name="location"></div>
             <div class="field mb-0"><label>&nbsp;</label><div class="flex">
               <?php if ($canPropose): ?>
               <button class="btn btn-primary btn-sm" type="submit" name="action" value="propose" data-prevent-double><?= e(t('med.appointments.schedule')) ?></button>
@@ -184,11 +184,13 @@ $docTitle = static function (string $type): string {
           <button class="btn btn-ghost btn-sm" type="submit" name="action" value="complete" data-prevent-double><?= e(t('med.appointments.complete')) ?></button>
           <?php endif; ?>
           <?php if ($canReject): ?>
-          <input class="input" type="text" name="note" placeholder="<?= e(t('admin.appointments.reason')) ?>" maxlength="500" required style="max-inline-size:14rem">
+          <label class="sr-only" for="appt-reason-<?= (int) $rid ?>"><?= e(t('admin.appointments.reason')) ?></label>
+          <input class="input" id="appt-reason-<?= (int) $rid ?>" type="text" name="note" placeholder="<?= e(t('admin.appointments.reason')) ?>" maxlength="500" required style="max-inline-size:14rem">
           <button class="btn btn-danger btn-sm" type="submit" name="action" value="reject" data-prevent-double><?= e(t('admin.appointments.action.reject')) ?></button>
           <?php endif; ?>
           <?php if ($canCancel): ?>
-          <input class="input" type="text" name="note" placeholder="<?= e(t('c.notes')) ?>" maxlength="500" style="max-inline-size:12rem">
+          <label class="sr-only" for="appt-note-<?= (int) $rid ?>"><?= e(t('c.notes')) ?></label>
+          <input class="input" id="appt-note-<?= (int) $rid ?>" type="text" name="note" placeholder="<?= e(t('c.notes')) ?>" maxlength="500" style="max-inline-size:12rem">
           <button class="btn btn-ghost btn-sm" type="submit" name="action" value="cancel" data-prevent-double><?= e(t('med.appointments.cancel')) ?></button>
           <?php endif; ?>
         </form>
@@ -264,9 +266,9 @@ $docTitle = static function (string $type): string {
         <div class="card-body">
           <form method="post" action="<?= e(url('admin/appointments')) ?>" class="stack" data-prevent-double>
             <?= csrf_field() ?>
-            <div class="field mb-0"><label><?= e(t('med.appointments.datetime')) ?></label><input class="input" type="datetime-local" name="slot_at" required></div>
-            <div class="field mb-0"><label><?= e(t('med.appointments.location')) ?></label><input class="input" type="text" name="location"></div>
-            <div class="field mb-0"><label><?= e(t('admin.appointments.slot.capacity')) ?></label><input class="input" type="number" name="capacity" min="1" max="50" value="1" required></div>
+            <div class="field mb-0"><label for="slot-at"><?= e(t('med.appointments.datetime')) ?></label><input class="input" id="slot-at" type="datetime-local" name="slot_at" required></div>
+            <div class="field mb-0"><label for="slot-location"><?= e(t('med.appointments.location')) ?></label><input class="input" id="slot-location" type="text" name="location"></div>
+            <div class="field mb-0"><label for="slot-capacity"><?= e(t('admin.appointments.slot.capacity')) ?></label><input class="input" id="slot-capacity" type="number" name="capacity" min="1" max="50" value="1" required></div>
             <button class="btn btn-primary w-full" type="submit" name="action" value="create_slot" data-prevent-double><?= e(t('admin.appointments.action.create_slot')) ?></button>
           </form>
         </div>

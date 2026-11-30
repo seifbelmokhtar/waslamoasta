@@ -73,6 +73,7 @@ return [
     'auth.login.title' => 'Connexion',
     'auth.login.email' => 'Adresse e-mail',
     'auth.login.password' => 'Mot de passe',
+    'auth.login.reveal' => 'Afficher le mot de passe',
     'auth.login.submit' => 'Se connecter',
     'auth.login.forgot' => 'Mot de passe oublié ? Contactez l\'administrateur technique',
     'auth.login.rate_note' => 'Après cinq tentatives échouées, les essais sont temporairement ralentis',

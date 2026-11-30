@@ -15,7 +15,7 @@
           <label for="pw"><?= e(t('auth.login.password')) ?></label>
           <div class="flex">
             <input class="input" id="pw" name="password" type="password" autocomplete="current-password" required style="flex:1">
-            <button type="button" class="btn btn-ghost btn-sm" data-reveal-password="pw" aria-pressed="false"><?= icon('eye') ?></button>
+            <button type="button" class="btn btn-ghost btn-sm" data-reveal-password="pw" aria-pressed="false" aria-label="<?= e(t('auth.login.reveal')) ?>"><?= icon('eye') ?></button>
           </div>
           <p class="hint"><?= e(t('auth.login.forgot')) ?></p>
         </div>

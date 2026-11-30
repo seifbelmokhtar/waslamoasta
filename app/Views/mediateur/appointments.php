@@ -36,8 +36,8 @@ $canCancel = in_array($requestStatus, ['SUBMITTED', 'UNDER_REVIEW', 'ACCEPTED', 
     <form method="post" action=""> <?= csrf_field() ?>
       <input type="hidden" name="request_id" value="<?= e((string) $r['id']) ?>">
       <div class="grid grid-3">
-        <div class="field"><label><?= e(t('med.appointments.datetime')) ?></label><input class="input" type="datetime-local" name="scheduled_at" required></div>
-        <div class="field"><label><?= e(t('med.appointments.location')) ?></label><input class="input" type="text" name="location"></div>
+        <div class="field"><label for="med-appt-scheduled-<?= (int) $r['id'] ?>"><?= e(t('med.appointments.datetime')) ?></label><input class="input" id="med-appt-scheduled-<?= (int) $r['id'] ?>" type="datetime-local" name="scheduled_at" required></div>
+        <div class="field"><label for="med-appt-location-<?= (int) $r['id'] ?>"><?= e(t('med.appointments.location')) ?></label><input class="input" id="med-appt-location-<?= (int) $r['id'] ?>" type="text" name="location"></div>
         <div class="field"><label>&nbsp;</label><div class="flex">
           <button class="btn btn-primary" type="submit" name="action" value="propose"><?= e(t('med.appointments.schedule')) ?></button>
         </div></div>
@@ -55,7 +55,8 @@ $canCancel = in_array($requestStatus, ['SUBMITTED', 'UNDER_REVIEW', 'ACCEPTED', 
       <button class="btn btn-ghost" type="submit" name="action" value="complete"><?= e(t('med.appointments.complete')) ?></button>
       <?php endif; ?>
       <?php if ($canCancel): ?>
-      <input class="input" type="text" name="note" placeholder="<?= e(t('c.notes')) ?>" style="max-inline-size:12rem">
+      <label class="sr-only" for="med-note-<?= (int) $r['id'] ?>"><?= e(t('c.notes')) ?></label>
+      <input class="input" id="med-note-<?= (int) $r['id'] ?>" type="text" name="note" placeholder="<?= e(t('c.notes')) ?>" style="max-inline-size:12rem">
       <button class="btn btn-danger" type="submit" name="action" value="cancel"><?= e(t('med.appointments.cancel')) ?></button>
       <?php endif; ?>
     </form>

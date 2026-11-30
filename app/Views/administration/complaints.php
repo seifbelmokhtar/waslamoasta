@@ -46,10 +46,10 @@ $pageParams = array_filter(
         <option value="<?= e((string) $c['id']) ?>" <?= ($filters['commune'] ?? '') === (string) $c['id'] ? 'selected' : '' ?>><?= e($c['code'] . ' ' . loc($c['name_ar'], $c['name_fr'])) ?></option>
         <?php endforeach; ?>
       </select></div>
-    <div class="field"><label><?= e(t('admin.filter.date_from')) ?></label><input class="input" type="date" name="from" value="<?= e($filters['from'] ?? '') ?>"></div>
-    <div class="field"><label><?= e(t('admin.filter.date_to')) ?></label><input class="input" type="date" name="to" value="<?= e($filters['to'] ?? '') ?>"></div>
-    <div class="field"><label><?= e(t('admin.filter.keyword')) ?></label><input class="input" type="text" name="q" value="<?= e($filters['q'] ?? '') ?>"></div>
-    <div class="field"><label><?= e(t('admin.filter.reference')) ?></label><input class="input" type="text" name="ref" value="<?= e($filters['ref'] ?? '') ?>" placeholder="WS-…"></div>
+    <div class="field"><label for="filter-from"><?= e(t('admin.filter.date_from')) ?></label><input class="input" id="filter-from" type="date" name="from" value="<?= e($filters['from'] ?? '') ?>"></div>
+    <div class="field"><label for="filter-to"><?= e(t('admin.filter.date_to')) ?></label><input class="input" id="filter-to" type="date" name="to" value="<?= e($filters['to'] ?? '') ?>"></div>
+    <div class="field"><label for="filter-q"><?= e(t('admin.filter.keyword')) ?></label><input class="input" id="filter-q" type="text" name="q" value="<?= e($filters['q'] ?? '') ?>"></div>
+    <div class="field"><label for="filter-ref"><?= e(t('admin.filter.reference')) ?></label><input class="input" id="filter-ref" type="text" name="ref" value="<?= e($filters['ref'] ?? '') ?>" placeholder="WS-…"></div>
     <div class="field flex"><button class="btn btn-primary" type="submit"><?= e(t('admin.apply')) ?></button>
       <a class="btn btn-ghost" href="<?= e(url('admin/complaints')) ?>"><?= e(t('admin.reset')) ?></a></div>
   </div>

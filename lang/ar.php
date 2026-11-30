@@ -73,6 +73,7 @@ return [
     'auth.login.title' => 'تسجيل الدخول',
     'auth.login.email' => 'البريد الإلكتروني',
     'auth.login.password' => 'كلمة المرور',
+    'auth.login.reveal' => 'إظهار كلمة المرور',
     'auth.login.submit' => 'دخول',
     'auth.login.forgot' => 'نسيت كلمة المرور؟ تواصل مع المسؤول التقني',
     'auth.login.rate_note' => 'بعد خمس محاولات فاشلة يتم تأخير المحاولات مؤقتا',
