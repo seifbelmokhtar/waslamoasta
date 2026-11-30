@@ -11,6 +11,7 @@ use App\Core\Response;
 use App\Core\Rbac;
 use App\Core\Session;
 use App\Core\Validator;
+use App\Core\ValidationException;
 use App\Core\View;
 use App\Services\AccountService;
 
@@ -65,6 +66,12 @@ final class AuthController
                 (string) $input['password'],
                 $input['full_name'] !== null ? (string) $input['full_name'] : null
             );
+        } catch (ValidationException $e) {
+            FormState::setErrors($e->errors);
+            FormState::setOld($_POST);
+            FormState::setStep((int) ($_POST['form_step'] ?? 0));
+            Session::flash(['type' => 'err', 'key' => $e->errors[0]['key'] ?? 'val.required']);
+            Response::redirect(url('register'));
         } catch (AppException $e) {
             Session::flash(['type' => 'err', 'key' => $e->langKey]);
             Response::redirect(url('register'));

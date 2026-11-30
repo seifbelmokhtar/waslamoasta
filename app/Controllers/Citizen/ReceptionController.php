@@ -48,9 +48,17 @@ final class ReceptionController
                 \App\Core\Logger::toFile('fatal', 'reception receipt failed: ' . $e->getMessage());
             }
         } catch (ValidationException $e) {
+            $stepMap = [
+                'reception_mode' => 0, 'linked_ref' => 0, 'linked_secret' => 0,
+                'contact_name' => 1, 'contact_phone' => 1, 'contact_email' => 1,
+                'subject' => 2, 'description' => 2,
+                'preferred_hint' => 3, 'communication_method' => 3,
+            ];
+            $firstField = (string) ($e->errors[0]['field'] ?? '');
+            $step = $stepMap[$firstField] ?? (int) ($_POST['form_step'] ?? 0);
             FormState::setErrors($e->errors);
             FormState::setOld($_POST);
-            FormState::setStep((int) ($_POST['form_step'] ?? 0));
+            FormState::setStep($step);
             Session::flash(['type' => 'err', 'key' => $e->errors[0]['key'] ?? 'val.required']);
             Response::redirect(url('reception'));
         } catch (AppException $e) {

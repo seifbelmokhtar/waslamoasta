@@ -185,7 +185,7 @@ $docTitle = static function (string $type): string {
           <?php endif; ?>
           <?php if ($canReject): ?>
           <label class="sr-only" for="appt-reason-<?= (int) $rid ?>"><?= e(t('admin.appointments.reason')) ?></label>
-          <input class="input input-medium" id="appt-reason-<?= (int) $rid ?>" type="text" name="note" placeholder="<?= e(t('admin.appointments.reason')) ?>" maxlength="500" required>
+          <input class="input input-medium" id="appt-reason-<?= (int) $rid ?>" type="text" name="note" placeholder="<?= e(t('admin.appointments.reason')) ?>" maxlength="500" data-required-for="reject">
           <button class="btn btn-danger btn-sm" type="submit" name="action" value="reject" data-prevent-double><?= e(t('admin.appointments.action.reject')) ?></button>
           <?php endif; ?>
           <?php if ($canCancel): ?>

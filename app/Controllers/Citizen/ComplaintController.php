@@ -61,9 +61,18 @@ final class ComplaintController
                 \App\Core\Logger::toFile('fatal', 'receipt generation failed: ' . $e->getMessage());
             }
         } catch (ValidationException $e) {
+            $stepMap = [
+                'type' => 0, 'category' => 0, 'parent_ref' => 0, 'parent_secret' => 0,
+                'anonymity' => 1, 'contact_name' => 1, 'contact_phone' => 1, 'contact_email' => 1,
+                'wilaya' => 2, 'commune' => 2, 'incident_location' => 2, 'occurred_on' => 2,
+                'subject' => 2, 'description' => 2, 'voice' => 3, 'voice_consent' => 3,
+                'voice_duration' => 3, 'attachments' => 4,
+            ];
+            $firstField = (string) ($e->errors[0]['field'] ?? '');
+            $step = $stepMap[$firstField] ?? (int) ($_POST['form_step'] ?? 0);
             FormState::setErrors($e->errors);
             FormState::setOld($_POST);
-            FormState::setStep((int) ($_POST['form_step'] ?? 0));
+            FormState::setStep($step);
             Session::flash(['type' => 'err', 'key' => $e->errors[0]['key'] ?? 'val.required']);
             Response::redirect(url('complaint/submit'));
         } catch (AppException $e) {

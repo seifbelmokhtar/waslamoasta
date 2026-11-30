@@ -26,7 +26,7 @@ final class MediateurService
     {
         $reason = trim($reason);
         if ($reason === '') {
-            throw new ValidationException([['field' => 'note', 'key' => 'val.reject_reason_required']], ['note' => $reason]);
+            throw new ValidationException([['field' => 'reject_reason', 'key' => 'val.reject_reason_required']], ['reject_reason' => $reason]);
         }
         $row = Database::one('SELECT status FROM complaints WHERE id = ?', [$id]);
         if ($row === null) {
