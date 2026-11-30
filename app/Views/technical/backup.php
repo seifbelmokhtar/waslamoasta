@@ -13,7 +13,7 @@
   <form method="post" action="" class="flex mt-4"> <?= csrf_field() ?>
     <button class="btn btn-ghost" type="submit" name="action" value="download"><?= e(t('tech.backup.download')) ?></button>
   </form>
-  <div class="console mt-4"><span class="c-green">✓</span> last backup: <span class="c-gold"><?= e($latest) ?></span> (<?= e((string) $size) ?> bytes)</div>
+  <div class="console mt-4"><span class="c-green"><?= icon('check-circle') ?></span> last backup: <span class="c-gold"><?= e($latest) ?></span> (<?= e((string) $size) ?> bytes)</div>
   <?php else: ?>
   <div class="console mt-4"><span class="c-gold">—</span> (<?= e(t('c.install_pending')) ?>)</div>
   <?php endif; ?>

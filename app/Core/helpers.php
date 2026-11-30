@@ -79,7 +79,7 @@ function icon(string $name, string $class = ''): string
     $allowed = [
         'grid','file','report','calendar','message','check-circle','chart','archive',
         'user','key','settings','audit','shield','database','alert','home','layers',
-        'clock','help','voice','plus','repeat','arrow','logout','doc','menu','close',
+        'clock','help','voice','plus','repeat','arrow','logout','doc','menu','close','eye','bell',
     ];
     if (!in_array($name, $allowed, true)) {
         $name = 'doc';

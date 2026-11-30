@@ -6,7 +6,7 @@
   <h1><?= e(t('notif.title')) ?></h1>
   <div class="card">
     <?php if ($rows === []): ?>
-    <div class="empty-state"><div class="icon">🔔</div><?= e(t('notif.empty')) ?></div>
+    <div class="empty-state"><div class="icon"><?= icon('bell') ?></div><?= e(t('notif.empty')) ?></div>
     <?php endif; ?>
     <?php foreach ($rows as $r): ?>
     <?php

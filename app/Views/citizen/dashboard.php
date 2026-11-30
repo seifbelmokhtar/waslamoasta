@@ -87,11 +87,11 @@ $overview = [
     <div class="card-body">
       <div class="quick-links">
         <a class="quick-link" href="<?= e(url('documents')) ?>"><span aria-hidden="true"><?= icon('doc') ?></span><span><?= e(t('documents.nav.label')) ?></span></a>
-        <a class="quick-link" href="<?= e(url('services')) ?>"><span aria-hidden="true">◈</span><span><?= e(t('services.nav.label')) ?></span></a>
+        <a class="quick-link" href="<?= e(url('services')) ?>"><span aria-hidden="true"><?= icon('layers') ?></span><span><?= e(t('services.nav.label')) ?></span></a>
         <a class="quick-link" href="<?= e(url('complaint/submit')) ?>"><span aria-hidden="true"><?= icon('file') ?></span><span><?= e(t('complaint.title')) ?></span></a>
         <a class="quick-link" href="<?= e(url('reception')) ?>"><span aria-hidden="true"><?= icon('database') ?></span><span><?= e(t('recep.title')) ?></span></a>
         <a class="quick-link" href="<?= e(url('track/center')) ?>"><span aria-hidden="true"><?= icon('clock') ?></span><span><?= e(t('track.center.title')) ?></span></a>
-        <a class="quick-link" href="<?= e(url('verify')) ?>"><span aria-hidden="true">▣</span><span><?= e(t('verify.title')) ?></span></a>
+        <a class="quick-link" href="<?= e(url('verify')) ?>"><span aria-hidden="true"><?= icon('shield') ?></span><span><?= e(t('verify.title')) ?></span></a>
       </div>
     </div>
   </section>

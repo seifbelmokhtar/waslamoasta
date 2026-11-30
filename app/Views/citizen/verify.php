@@ -54,7 +54,7 @@ if (is_array($result)) {
   <?php if (is_array($result)): ?>
   <div class="result-panel verify-panel">
     <div class="panel-head">
-      <span class="verify-badge">✓</span>
+      <span class="verify-badge"><?= icon('check-circle') ?></span>
       <strong><?= e(t('verify.valid.title')) ?></strong>
     </div>
     <div class="card-body">

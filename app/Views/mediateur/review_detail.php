@@ -37,7 +37,7 @@ $canRequestInfo = in_array($status, ['RECEIVED', 'UNDER_REVIEW'], true);
     <h3 class="mt-4"><?= e(t('admin.detail.attachments')) ?></h3>
     <?php foreach ($record['attachments'] as $a): ?>
     <div class="file-item">
-      <span>📄</span><span><?= e((string) $a['original_name']) ?></span>
+      <span><?= icon('file') ?></span><span><?= e((string) $a['original_name']) ?></span>
       <span class="muted xsmall" style="margin-inline-start:auto"><?= e(number_format(((int) $a['size_bytes']) / 1048576, 2)) ?> MB</span>
       <a class="btn btn-ghost btn-sm" href="<?= e(url('attachment') . '&id=' . (int) $a['id']) ?>"><?= e(t('c.view')) ?></a>
     </div>
