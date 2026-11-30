@@ -749,7 +749,7 @@ table.data tbody tr:last-child td { border-block-end: 0; }
 .btn:active { transform: translateY(1px); }
 .btn-primary { box-shadow: 0 2px 8px rgba(30, 58, 44, .16); }
 .btn-ghost { border-color: var(--wasla-green-200); }
-.btn-on-dark { color: var(--on-color); border-color: var(--on-color-border); }
+.btn.btn-on-dark, .btn.btn-on-dark:hover { color: var(--on-color); border-color: var(--on-color-border); }
 .input, select.input, textarea.input { min-block-size: 2.75rem; border-radius: var(--radius-md); }
 .input-narrow { max-inline-size: 12rem; }
 .input-medium { max-inline-size: 14rem; }
