@@ -38,7 +38,7 @@ $canRequestInfo = in_array($status, ['RECEIVED', 'UNDER_REVIEW'], true);
     <?php foreach ($record['attachments'] as $a): ?>
     <div class="file-item">
       <span><?= icon('file') ?></span><span><?= e((string) $a['original_name']) ?></span>
-      <span class="muted xsmall" style="margin-inline-start:auto"><?= e(number_format(((int) $a['size_bytes']) / 1048576, 2)) ?> MB</span>
+      <span class="muted xsmall ms-auto"><?= e(number_format(((int) $a['size_bytes']) / 1048576, 2)) ?> MB</span>
       <a class="btn btn-ghost btn-sm" href="<?= e(url('attachment') . '&id=' . (int) $a['id']) ?>"><?= e(t('c.view')) ?></a>
     </div>
     <?php endforeach; ?>
@@ -109,7 +109,7 @@ $canRequestInfo = in_array($status, ['RECEIVED', 'UNDER_REVIEW'], true);
           <input type="hidden" name="complaint_id" value="<?= e((string) $record['id']) ?>">
           <input type="hidden" name="request_id" value="<?= e((string) $ir['id']) ?>">
           <input type="hidden" name="action" value="info_cancel">
-          <input class="input" type="text" name="cancel_reason" placeholder="<?= e(t('med.info.cancel_reason')) ?>" style="max-inline-size:14rem">
+          <input class="input input-medium" type="text" name="cancel_reason" placeholder="<?= e(t('med.info.cancel_reason')) ?>">
           <button class="btn btn-ghost btn-sm" type="submit"><?= e(t('med.info.cancel')) ?></button>
         </form>
         <?php endif; ?>

@@ -14,13 +14,13 @@
         <td class="mono"><?= e((string) $r['setting_key']) ?></td>
         <td>
           <?php if ((string) $r['value_type'] === 'bool'): ?>
-          <select class="input" name="settings[<?= e((string) $r['setting_key']) ?>]" style="max-inline-size:12rem">
+          <select class="input input-narrow" name="settings[<?= e((string) $r['setting_key']) ?>]">
             <option value="1" <?= (string) $r['setting_value'] === '1' ? 'selected' : '' ?>><?= e(t('c.yes')) ?></option>
             <option value="0" <?= (string) $r['setting_value'] === '0' ? 'selected' : '' ?>><?= e(t('c.no')) ?></option>
           </select>
           <?php else: ?>
-          <input class="input" type="text" name="settings[<?= e((string) $r['setting_key']) ?>]"
-                 value="<?= e((string) $r['setting_value']) ?>" style="max-inline-size:12rem">
+          <input class="input input-narrow" type="text" name="settings[<?= e((string) $r['setting_key']) ?>]"
+                 value="<?= e((string) $r['setting_value']) ?>">
           <?php endif; ?>
           <span class="xsmall muted" style="display:block"><?= e((string) $r['value_type']) ?></span>
         </td>

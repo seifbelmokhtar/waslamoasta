@@ -62,7 +62,7 @@
         <input type="file" name="attachments[]" multiple hidden>
         <?= e(t('c.add_attachment')) ?>
       </label>
-      <button class="btn btn-primary" type="submit" style="margin-inline-start:auto" data-prevent-double><?= e(t('c.save')) ?></button>
+      <button class="btn btn-primary ms-auto" type="submit" data-prevent-double><?= e(t('c.save')) ?></button>
     </div>
     <div class="file-list"></div>
   </form>

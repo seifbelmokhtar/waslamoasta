@@ -185,12 +185,12 @@ $docTitle = static function (string $type): string {
           <?php endif; ?>
           <?php if ($canReject): ?>
           <label class="sr-only" for="appt-reason-<?= (int) $rid ?>"><?= e(t('admin.appointments.reason')) ?></label>
-          <input class="input" id="appt-reason-<?= (int) $rid ?>" type="text" name="note" placeholder="<?= e(t('admin.appointments.reason')) ?>" maxlength="500" required style="max-inline-size:14rem">
+          <input class="input input-medium" id="appt-reason-<?= (int) $rid ?>" type="text" name="note" placeholder="<?= e(t('admin.appointments.reason')) ?>" maxlength="500" required>
           <button class="btn btn-danger btn-sm" type="submit" name="action" value="reject" data-prevent-double><?= e(t('admin.appointments.action.reject')) ?></button>
           <?php endif; ?>
           <?php if ($canCancel): ?>
           <label class="sr-only" for="appt-note-<?= (int) $rid ?>"><?= e(t('c.notes')) ?></label>
-          <input class="input" id="appt-note-<?= (int) $rid ?>" type="text" name="note" placeholder="<?= e(t('c.notes')) ?>" maxlength="500" style="max-inline-size:12rem">
+          <input class="input input-narrow" id="appt-note-<?= (int) $rid ?>" type="text" name="note" placeholder="<?= e(t('c.notes')) ?>" maxlength="500">
           <button class="btn btn-ghost btn-sm" type="submit" name="action" value="cancel" data-prevent-double><?= e(t('med.appointments.cancel')) ?></button>
           <?php endif; ?>
         </form>

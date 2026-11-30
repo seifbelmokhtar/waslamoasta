@@ -14,7 +14,7 @@
 
 <div class="grid grid-2 mt-6">
   <div class="card">
-    <div class="card-head"><h2><?= e(t('side.complaints')) ?></h2><a class="btn btn-ghost btn-sm" style="margin-inline-start:auto" href="<?= e(url('admin/complaints')) ?>"><?= e(t('c.view')) ?></a></div>
+    <div class="card-head"><h2><?= e(t('side.complaints')) ?></h2><a class="btn btn-ghost btn-sm ms-auto" href="<?= e(url('admin/complaints')) ?>"><?= e(t('c.view')) ?></a></div>
     <div class="card-body">
       <div class="table-wrap"><table class="data">
         <thead><tr><th><?= e(t('c.ref')) ?></th><th><?= e(t('c.status')) ?></th><th><?= e(t('c.date')) ?></th></tr></thead>
@@ -31,7 +31,7 @@
     </div>
   </div>
   <div class="card">
-    <div class="card-head"><h2><?= e(t('side.receptions')) ?></h2><a class="btn btn-ghost btn-sm" style="margin-inline-start:auto" href="<?= e(url('admin/receptions')) ?>"><?= e(t('c.view')) ?></a></div>
+    <div class="card-head"><h2><?= e(t('side.receptions')) ?></h2><a class="btn btn-ghost btn-sm ms-auto" href="<?= e(url('admin/receptions')) ?>"><?= e(t('c.view')) ?></a></div>
     <div class="card-body">
       <div class="table-wrap"><table class="data">
         <thead><tr><th><?= e(t('c.ref')) ?></th><th><?= e(t('c.status')) ?></th></tr></thead>

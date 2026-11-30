@@ -7,8 +7,8 @@
     <p><?= e(t('home.hero.lead')) ?></p>
     <div class="actions">
       <a class="btn btn-accent" href="<?= e(url('complaint/submit')) ?>"><?= e(t('home.cta.complaint')) ?></a>
-      <a class="btn btn-ghost" style="color:#fff;border-color:rgba(255,255,255,.4)" href="<?= e(url('register-report')) ?>"><?= e(t('home.cta.register')) ?></a>
-      <a class="btn btn-ghost" style="color:#fff;border-color:rgba(255,255,255,.4)" href="<?= e(url('reception')) ?>"><?= e(t('home.cta.reception')) ?></a>
+      <a class="btn btn-ghost btn-on-dark" href="<?= e(url('register-report')) ?>"><?= e(t('home.cta.register')) ?></a>
+      <a class="btn btn-ghost btn-on-dark" href="<?= e(url('reception')) ?>"><?= e(t('home.cta.reception')) ?></a>
     </div>
   </div>
 </section>

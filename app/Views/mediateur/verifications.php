@@ -44,7 +44,7 @@
           <form method="post" action="" class="flex mt-2"> <?= csrf_field() ?>
             <input type="hidden" name="id" value="<?= e((string) $r['id']) ?>">
             <input type="hidden" name="status" value="UNCONFIRMED">
-            <input class="input" type="text" name="note" placeholder="<?= e(t('med.verify.note')) ?>" style="max-inline-size:14rem">
+            <input class="input input-medium" type="text" name="note" placeholder="<?= e(t('med.verify.note')) ?>">
             <button class="btn btn-ghost btn-sm" type="submit"><?= e(t('med.verify.set_unconfirmed')) ?></button>
           </form>
           <?php else: ?>

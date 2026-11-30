@@ -14,7 +14,7 @@
 
 <div class="grid grid-2 mt-6">
   <div class="card">
-    <div class="card-head"><h2><?= e(t('med.stats.by_category')) ?></h2><a class="btn btn-ghost btn-sm" style="margin-inline-start:auto" href="<?= e(url('med/statistics')) ?>"><?= e(t('c.view')) ?></a></div>
+    <div class="card-head"><h2><?= e(t('med.stats.by_category')) ?></h2><a class="btn btn-ghost btn-sm ms-auto" href="<?= e(url('med/statistics')) ?>"><?= e(t('c.view')) ?></a></div>
     <div class="card-body">
       <?php if (isset($byCategory) && is_array($byCategory) && $byCategory !== []): ?>
       <div class="table-wrap"><table class="data">

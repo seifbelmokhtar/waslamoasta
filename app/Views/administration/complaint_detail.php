@@ -35,7 +35,7 @@ $status = (string) $record['status'];
       <?php foreach ($record['attachments'] as $a): ?>
       <div class="file-item">
         <span><?= icon('file') ?></span><span><?= e((string) $a['original_name']) ?></span>
-        <span class="muted xsmall" style="margin-inline-start:auto"><?= e(number_format(((int) $a['size_bytes']) / 1048576, 2)) ?> MB · <?= e((string) $a['mime']) ?></span>
+        <span class="muted xsmall ms-auto"><?= e(number_format(((int) $a['size_bytes']) / 1048576, 2)) ?> MB · <?= e((string) $a['mime']) ?></span>
         <a class="btn btn-ghost btn-sm" href="<?= e(url('attachment') . '&id=' . (int) $a['id']) ?>"><?= e(t('c.view')) ?></a>
       </div>
       <?php endforeach; ?>
@@ -62,7 +62,7 @@ $status = (string) $record['status'];
         <button class="btn btn-accent" type="submit"><?= e(t('admin.detail.start_review')) ?></button>
       </form>
       <?php endif; ?>
-      <a class="btn btn-ghost" href="<?= e(url('med/review') . '&id=' . (int) $record['id']) ?>" style="margin-inline-start:auto"><?= e(t('med.review.title')) ?> →</a>
+      <a class="btn btn-ghost ms-auto" href="<?= e(url('med/review') . '&id=' . (int) $record['id']) ?>"><?= e(t('med.review.title')) ?> →</a>
     </div>
     <form class="mt-4" method="post" action=""> <?= csrf_field() ?>
       <input type="hidden" name="id" value="<?= e((string) $record['id']) ?>">

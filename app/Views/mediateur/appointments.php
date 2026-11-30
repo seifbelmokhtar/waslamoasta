@@ -56,7 +56,7 @@ $canCancel = in_array($requestStatus, ['SUBMITTED', 'UNDER_REVIEW', 'ACCEPTED', 
       <?php endif; ?>
       <?php if ($canCancel): ?>
       <label class="sr-only" for="med-note-<?= (int) $r['id'] ?>"><?= e(t('c.notes')) ?></label>
-      <input class="input" id="med-note-<?= (int) $r['id'] ?>" type="text" name="note" placeholder="<?= e(t('c.notes')) ?>" style="max-inline-size:12rem">
+      <input class="input input-narrow" id="med-note-<?= (int) $r['id'] ?>" type="text" name="note" placeholder="<?= e(t('c.notes')) ?>">
       <button class="btn btn-danger" type="submit" name="action" value="cancel"><?= e(t('med.appointments.cancel')) ?></button>
       <?php endif; ?>
     </form>
