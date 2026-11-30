@@ -56,7 +56,7 @@ $canRequestInfo = in_array($status, ['RECEIVED', 'UNDER_REVIEW'], true);
       <button class="btn btn-primary" type="submit"><?= e(t('med.review.accept')) ?></button>
     </form>
     <?php endif; ?>
-    <form method="post" action="" class="mt-4"> <?= csrf_field() ?>
+    <form method="post" action="" class="mt-4" data-validate> <?= csrf_field() ?>
       <input type="hidden" name="complaint_id" value="<?= e((string) $record['id']) ?>">
       <input type="hidden" name="action" value="reject">
       <div class="field">
@@ -80,7 +80,7 @@ $canRequestInfo = in_array($status, ['RECEIVED', 'UNDER_REVIEW'], true);
   <div class="card">
     <div class="card-head"><h2><?= e(t('med.response.title')) ?></h2></div>
     <div class="card-body">
-      <form method="post" action=""> <?= csrf_field() ?>
+      <form method="post" action="" data-validate> <?= csrf_field() ?>
         <input type="hidden" name="complaint_id" value="<?= e((string) $record['id']) ?>">
         <input type="hidden" name="action" value="respond">
         <div class="field">
@@ -105,7 +105,7 @@ $canRequestInfo = in_array($status, ['RECEIVED', 'UNDER_REVIEW'], true);
       <div class="callout <?= e($ir['status'] === 'OPEN' ? 'warn' : '') ?>">
         <strong><?= e(st_label((string) $ir['status'])) ?></strong> — <?= nl2br(e((string) $ir['message'])) ?>
         <?php if ($ir['status'] === 'OPEN'): ?>
-        <form method="post" action="" class="flex mt-2"> <?= csrf_field() ?>
+        <form method="post" action="" class="flex mt-2" data-validate> <?= csrf_field() ?>
           <input type="hidden" name="complaint_id" value="<?= e((string) $record['id']) ?>">
           <input type="hidden" name="request_id" value="<?= e((string) $ir['id']) ?>">
           <input type="hidden" name="action" value="info_cancel">
@@ -116,7 +116,7 @@ $canRequestInfo = in_array($status, ['RECEIVED', 'UNDER_REVIEW'], true);
       </div>
       <?php endforeach; ?>
       <?php if ($canRequestInfo): ?>
-      <form method="post" action=""> <?= csrf_field() ?>
+      <form method="post" action="" data-validate> <?= csrf_field() ?>
         <input type="hidden" name="complaint_id" value="<?= e((string) $record['id']) ?>">
         <input type="hidden" name="action" value="info_request">
         <div class="field">

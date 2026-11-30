@@ -6,7 +6,7 @@
   <h1><?= e(t('disclosure.title')) ?></h1>
   <div class="callout"><?= e(t('disclosure.lead')) ?> · <?= e(t('disclosure.neutral.help')) ?></div>
 
-  <form method="post" action="" novalidate data-prevent-double>
+  <form method="post" action="" novalidate data-prevent-double data-validate>
     <?= csrf_field() ?>
     <div class="field">
       <label for="dref"><?= e(t('c.ref')) ?></label>

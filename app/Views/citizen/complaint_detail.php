@@ -50,9 +50,9 @@
     <?php if ($thread === []): ?><p class="muted small">—</p><?php endif; ?>
   </div>
 
-  <form class="mt-4" method="post" action="<?= e(url('complaint/reply')) ?>" enctype="multipart/form-data">
+  <form class="mt-4" method="post" action="<?= e(url('complaint/reply')) ?>" enctype="multipart/form-data" data-validate>
     <?= csrf_field() ?>
-    <input type="hidden" name="complaint_id" value="<?= e((string) $record['id']) ?>">
+    <input type="hidden" name="complaint_id" value="<?= e((string) $record['id']) ?>" data-validate>
     <div class="field">
       <label for="reply"><?= e(t('c.explanation')) ?></label>
       <textarea class="input" id="reply" name="reply" required></textarea>

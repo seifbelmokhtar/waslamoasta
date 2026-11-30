@@ -44,14 +44,14 @@ final class ComplaintService
             [$input['type']]
         );
         if ($type === null) {
-            throw new AppException('val.in');
+            throw new ValidationException([['field' => 'type', 'key' => 'val.in']], $input);
         }
         $category = Database::one(
             'SELECT id FROM complaint_categories WHERE id = ? AND is_active = 1',
             [(int) $input['category']]
         );
         if ($category === null) {
-            throw new AppException('val.in');
+            throw new ValidationException([['field' => 'category', 'key' => 'val.in']], $input);
         }
 
         $isAnonymous = $input['anonymity'] === 'anonymous';
@@ -61,18 +61,18 @@ final class ComplaintService
 
         // PR-02 / BR-01: mirror the schema CHECK constraints before insert
         if ($isAnonymous && ($contactName !== null || $contactPhone !== null || $contactEmail !== null)) {
-            throw new AppException('val.anonymity.conflict');
+            throw new ValidationException([['field' => 'anonymity', 'key' => 'val.anonymity.conflict']], $input);
         }
         if (!$isAnonymous && $userId === null
             && ($contactName === null || trim((string) $contactName) === '')) {
-            throw new AppException('val.anonymity.missing');
+            throw new ValidationException([['field' => 'contact_name', 'key' => 'val.anonymity.missing']], $input);
         }
 
         $parentId = null;
         if ($input['type'] !== 'COMPLAINT') {
             $parentRef = (string) ($input['parent_ref'] ?? '');
             if ($parentRef === '') {
-                throw new AppException('val.complaint.parent_required');
+                throw new ValidationException([['field' => 'parent_ref', 'key' => 'val.complaint.parent_required']], $input);
             }
             $parent = Database::one(
                 'SELECT id FROM complaints WHERE reference = ?',
@@ -86,7 +86,8 @@ final class ComplaintService
                 || $hit === null
                 || $hit['entity_type'] !== 'complaint'
                 || (int) $hit['entity_id'] !== (int) $parent['id']) {
-                throw new AppException('val.complaint.parent_missing');
+                $field = $parentSecret === '' ? 'parent_secret' : 'parent_ref';
+                throw new ValidationException([['field' => $field, 'key' => 'val.complaint.parent_missing']], $input);
             }
             $parentId = (int) $parent['id'];
         }
@@ -96,15 +97,15 @@ final class ComplaintService
         // W-14: geographic ids must exist and belong together
         if ($wilayaId !== null
             && Database::val('SELECT id FROM administrative_locations WHERE id = ? AND type = \'wilaya\'', [$wilayaId]) === null) {
-            throw new AppException('val.in');
+            throw new ValidationException([['field' => 'wilaya', 'key' => 'val.in']], $input);
         }
         if ($communeId !== null) {
             $loc = Database::one('SELECT id, parent_id, type FROM administrative_locations WHERE id = ?', [$communeId]);
             if ($loc === null || $loc['type'] !== 'commune') {
-                throw new AppException('val.in');
+                throw new ValidationException([['field' => 'commune', 'key' => 'val.in']], $input);
             }
             if ($wilayaId !== null && (int) $loc['parent_id'] !== $wilayaId) {
-                throw new AppException('val.in');
+                throw new ValidationException([['field' => 'commune', 'key' => 'val.in']], $input);
             }
         }
         $occurredOn = isset($input['occurred_on']) && $input['occurred_on'] !== ''
@@ -182,7 +183,7 @@ final class ComplaintService
         }
         $body = trim($body);
         if ($body === '' || mb_strlen($body) > 5000) {
-            throw new AppException('val.required');
+            throw new ValidationException([['field' => 'reply', 'key' => 'val.required']], ['reply' => $body]);
         }
         // Audit fix (P0-3 + ATT-07): validate before writing, attach the files
         // to EXACTLY ONE owner (the open information request when one exists,

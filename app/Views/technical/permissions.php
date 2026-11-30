@@ -16,7 +16,7 @@ $roleLabels = [
 <h1><?= e(t('tech.permissions.title')) ?></h1>
 <p class="muted small">ADR-0004 — <?= e(t('c.install_pending')) ?></p>
 
-<form method="post" action=""> <?= csrf_field() ?>
+<form method="post" action="" data-validate> <?= csrf_field() ?>
 <div class="table-wrap mt-4">
   <table class="data">
     <thead><tr>

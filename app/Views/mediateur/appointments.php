@@ -33,7 +33,7 @@ $canCancel = in_array($requestStatus, ['SUBMITTED', 'UNDER_REVIEW', 'ACCEPTED', 
       <?php endif; ?>
     </dl>
     <?php if ($canPropose): ?>
-    <form method="post" action=""> <?= csrf_field() ?>
+    <form method="post" action="" data-validate> <?= csrf_field() ?>
       <input type="hidden" name="request_id" value="<?= e((string) $r['id']) ?>">
       <div class="grid grid-3">
         <div class="field"><label for="med-appt-scheduled-<?= (int) $r['id'] ?>"><?= e(t('med.appointments.datetime')) ?></label><input class="input" id="med-appt-scheduled-<?= (int) $r['id'] ?>" type="datetime-local" name="scheduled_at" required></div>
@@ -45,7 +45,7 @@ $canCancel = in_array($requestStatus, ['SUBMITTED', 'UNDER_REVIEW', 'ACCEPTED', 
     </form>
     <?php endif; ?>
     <?php if ($canConfirm || $canComplete || $canCancel): ?>
-    <form method="post" action="" class="flex mt-4"> <?= csrf_field() ?>
+    <form method="post" action="" class="flex mt-4" data-validate> <?= csrf_field() ?>
       <input type="hidden" name="request_id" value="<?= e((string) $r['id']) ?>">
       <input type="hidden" name="appointment_id" value="<?= e((string) ($r['appointment_id'] ?? '')) ?>">
       <?php if ($canConfirm): ?>

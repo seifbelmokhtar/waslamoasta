@@ -49,6 +49,8 @@ final class Auth
         if (self::isRateLimited($identifier, $ip)) {
             Logger::security('rate.limit.hit', 'warning', ['identifier' => $identifier, 'ip' => $ip]);
             self::logAttempt($identifier, $ip, null, 'blocked');
+            FormState::setErrors([['field' => 'email', 'key' => 'val.auth.locked']]);
+            FormState::setOld(['email' => $email]);
             Session::flash(['type' => 'err', 'key' => 'val.auth.locked']);
             return false;
         }
@@ -73,6 +75,8 @@ final class Auth
         if (!$ok) {
             self::logAttempt($identifier, $ip, is_array($user) ? (int) $user['id'] : null, 'fail');
             Logger::security('login.fail', 'warning', ['identifier' => $identifier, 'ip' => $ip]);
+            FormState::setErrors([['field' => 'email', 'key' => 'val.auth.invalid']]);
+            FormState::setOld(['email' => $email]);
             Session::flash(['type' => 'err', 'key' => 'val.auth.invalid']);
             return false;
         }

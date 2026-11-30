@@ -6,7 +6,7 @@
     <div class="card-head"><h1 class="h2"><?= e(t('auth.register.title')) ?></h1></div>
     <div class="card-body">
       <p class="small muted"><?= e(t('auth.register.lead')) ?></p>
-      <form method="post" action="" novalidate>
+      <form method="post" action="" novalidate data-validate>
         <?= csrf_field() ?>
         <div class="field">
           <label for="remail"><?= e(t('auth.login.email')) ?></label>

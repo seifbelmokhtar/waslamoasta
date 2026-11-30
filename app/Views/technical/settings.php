@@ -4,7 +4,7 @@
 ?>
 <h1><?= e(t('tech.settings.title')) ?></h1>
 
-<form method="post" action=""> <?= csrf_field() ?>
+<form method="post" action="" data-validate> <?= csrf_field() ?>
 <div class="table-wrap mt-4">
   <table class="data">
     <thead><tr><th><?= e(t('tech.settings.key')) ?></th><th><?= e(t('tech.settings.value')) ?></th><th><?= e(t('c.notes')) ?></th></tr></thead>

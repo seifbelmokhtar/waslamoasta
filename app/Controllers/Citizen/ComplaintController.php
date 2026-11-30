@@ -123,6 +123,11 @@ final class ComplaintController
         try {
             // W-05: pass the attachment entry, not the whole $_FILES array
             ComplaintService::citizenReply($id, Rbac::userId(), (string) ($_POST['reply'] ?? ''), $_FILES['attachments'] ?? []);
+        } catch (ValidationException $e) {
+            FormState::setErrors($e->errors);
+            FormState::setOld($_POST);
+            FormState::setStep((int) ($_POST['form_step'] ?? 0));
+            Session::flash(['type' => 'err', 'key' => $e->errors[0]['key'] ?? 'val.required']);
         } catch (AppException $e) {
             Session::flash(['type' => 'err', 'key' => $e->langKey]);
         }

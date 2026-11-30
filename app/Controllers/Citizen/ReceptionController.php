@@ -33,7 +33,7 @@ final class ReceptionController
             Response::redirect(url('reception'));
         }
         $input = Validator::pick($_POST, [
-            'subject', 'description', 'preferred_hint', 'linked_ref', 'linked_secret',
+            'reception_mode', 'subject', 'description', 'preferred_hint', 'linked_ref', 'linked_secret',
             'contact_name', 'contact_phone', 'contact_email', 'communication_method',
         ]);
         if (($input['communication_method'] ?? '') !== '') {

@@ -36,7 +36,7 @@ $answerKeys = ['q_asked_full_name', 'q_asked_phone', 'q_asked_other_info', 'q_fe
         <td class="small"><?= e($r['reviewer_name'] ?? ($r['reviewed_by'] ?? '—')) ?></td>
         <td>
           <?php if ($r['status'] === 'SUBMITTED'): ?>
-          <form method="post" action="" class="flex"> <?= csrf_field() ?>
+          <form method="post" action="" class="flex" data-validate> <?= csrf_field() ?>
             <input type="hidden" name="id" value="<?= e((string) $r['id']) ?>">
             <input class="input" type="text" name="note" placeholder="<?= e(t('c.notes')) ?>" style="max-inline-size:10rem">
             <button class="btn btn-primary btn-sm" type="submit"><?= e(t('c.save')) ?></button>

@@ -32,16 +32,16 @@
         <td><span class="chip <?= e(st_chip((string) $r['verification_status'])) ?>"><?= e(st_label((string) $r['verification_status'])) ?></span></td>
         <td>
           <?php if ($r['verification_status'] === 'UNDER_VERIFICATION'): ?>
-          <form method="post" action="" class="flex"> <?= csrf_field() ?>
+          <form method="post" action="" class="flex" data-validate> <?= csrf_field() ?>
             <input type="hidden" name="id" value="<?= e((string) $r['id']) ?>">
             <input type="hidden" name="status" value="VERIFIED">
-            <select class="input" name="verified_availability" style="max-inline-size:11rem">
+            <select class="input" name="verified_availability" required style="max-inline-size:11rem">
               <option value="UNAVAILABLE"><?= e(t('regrep.availability.unavailable')) ?></option>
               <option value="AVAILABLE"><?= e(t('regrep.availability.available')) ?></option>
             </select>
             <button class="btn btn-primary btn-sm" type="submit"><?= e(t('med.verify.set_verified')) ?></button>
           </form>
-          <form method="post" action="" class="flex mt-2"> <?= csrf_field() ?>
+          <form method="post" action="" class="flex mt-2" data-validate> <?= csrf_field() ?>
             <input type="hidden" name="id" value="<?= e((string) $r['id']) ?>">
             <input type="hidden" name="status" value="UNCONFIRMED">
             <input class="input input-medium" type="text" name="note" placeholder="<?= e(t('med.verify.note')) ?>">

@@ -6,6 +6,7 @@ namespace App\Services;
 use App\Core\AppException;
 use App\Core\Database;
 use App\Core\Logger;
+use App\Core\ValidationException;
 
 /**
  * MediateurService — oversight decisions (M-02..M-09): accept/reject,
@@ -25,7 +26,7 @@ final class MediateurService
     {
         $reason = trim($reason);
         if ($reason === '') {
-            throw new AppException('val.reject_reason_required');
+            throw new ValidationException([['field' => 'note', 'key' => 'val.reject_reason_required']], ['note' => $reason]);
         }
         $row = Database::one('SELECT status FROM complaints WHERE id = ?', [$id]);
         if ($row === null) {
@@ -68,7 +69,7 @@ final class MediateurService
     {
         $body = trim($body);
         if ($body === '') {
-            throw new AppException('val.required');
+            throw new ValidationException([['field' => 'body', 'key' => 'val.required']], ['body' => $body]);
         }
         $vis = $visibility === 'INTERNAL' ? 'INTERNAL' : 'CITIZEN';
         $row = Database::one('SELECT status, citizen_user_id FROM complaints WHERE id = ?', [$id]);
@@ -119,7 +120,7 @@ final class MediateurService
     {
         $message = trim($message);
         if ($message === '') {
-            throw new AppException('val.required');
+            throw new ValidationException([['field' => 'message', 'key' => 'val.required']], ['message' => $message]);
         }
         $row = Database::one('SELECT status FROM complaints WHERE id = ?', [$id]);
         if ($row === null) {

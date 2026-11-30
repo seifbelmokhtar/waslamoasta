@@ -154,9 +154,9 @@ $docTitle = static function (string $type): string {
         <?php endif; ?>
 
         <?php if ($canPropose || $canReschedule): ?>
-        <form method="post" action="<?= e(url('admin/appointments')) ?>" class="board-form mt-4" data-prevent-double>
+        <form method="post" action="<?= e(url('admin/appointments')) ?>" class="board-form mt-4" data-prevent-double data-validate>
           <?= csrf_field() ?>
-          <input type="hidden" name="request_id" value="<?= e((string) $rid) ?>">
+          <input type="hidden" name="request_id" value="<?= e((string) $rid) ?>" data-validate>
           <div class="grid grid-3">
             <div class="field mb-0"><label for="appt-scheduled-<?= (int) $rid ?>"><?= e(t('med.appointments.datetime')) ?></label><input class="input" id="appt-scheduled-<?= (int) $rid ?>" type="datetime-local" name="scheduled_at" required></div>
             <div class="field mb-0"><label for="appt-location-<?= (int) $rid ?>"><?= e(t('med.appointments.location')) ?></label><input class="input" id="appt-location-<?= (int) $rid ?>" type="text" name="location"></div>
@@ -173,9 +173,9 @@ $docTitle = static function (string $type): string {
         <?php endif; ?>
 
         <?php if ($canConfirm || $canComplete || $canReject || $canCancel): ?>
-        <form method="post" action="<?= e(url('admin/appointments')) ?>" class="board-form board-form--inline mt-4 flex" data-prevent-double>
+        <form method="post" action="<?= e(url('admin/appointments')) ?>" class="board-form board-form--inline mt-4 flex" data-prevent-double data-validate>
           <?= csrf_field() ?>
-          <input type="hidden" name="request_id" value="<?= e((string) $rid) ?>">
+          <input type="hidden" name="request_id" value="<?= e((string) $rid) ?>" data-validate>
           <input type="hidden" name="appointment_id" value="<?= e($appt !== null ? (string) ($appt['id'] ?? '') : '') ?>">
           <?php if ($canConfirm): ?>
           <button class="btn btn-accent btn-sm" type="submit" name="action" value="confirm" data-prevent-double><?= e(t('med.appointments.confirm')) ?></button>
@@ -264,9 +264,9 @@ $docTitle = static function (string $type): string {
       <div class="card">
         <div class="card-head"><h3><?= e(t('admin.appointments.slot.new')) ?></h3></div>
         <div class="card-body">
-          <form method="post" action="<?= e(url('admin/appointments')) ?>" class="stack" data-prevent-double>
+          <form method="post" action="<?= e(url('admin/appointments')) ?>" class="stack" data-prevent-double data-validate>
             <?= csrf_field() ?>
-            <div class="field mb-0"><label for="slot-at"><?= e(t('med.appointments.datetime')) ?></label><input class="input" id="slot-at" type="datetime-local" name="slot_at" required></div>
+            <div class="field mb-0" data-validate><label for="slot-at"><?= e(t('med.appointments.datetime')) ?></label><input class="input" id="slot-at" type="datetime-local" name="slot_at" required></div>
             <div class="field mb-0"><label for="slot-location"><?= e(t('med.appointments.location')) ?></label><input class="input" id="slot-location" type="text" name="location"></div>
             <div class="field mb-0"><label for="slot-capacity"><?= e(t('admin.appointments.slot.capacity')) ?></label><input class="input" id="slot-capacity" type="number" name="capacity" min="1" max="50" value="1" required></div>
             <button class="btn btn-primary w-full" type="submit" name="action" value="create_slot" data-prevent-double><?= e(t('admin.appointments.action.create_slot')) ?></button>

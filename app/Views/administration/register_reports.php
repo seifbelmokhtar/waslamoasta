@@ -37,7 +37,7 @@
         <td><span class="chip <?= e(st_chip((string) $r['verification_status'])) ?>"><?= e(st_label((string) $r['verification_status'])) ?></span></td>
         <td>
           <?php if ($r['verification_status'] === 'REPORTED'): ?>
-          <form method="post" action=""> <?= csrf_field() ?>
+          <form method="post" action="" data-validate> <?= csrf_field() ?>
             <input type="hidden" name="id" value="<?= e((string) $r['id']) ?>">
             <button class="btn btn-primary btn-sm" type="submit"><?= e(t('admin.detail.start_verification')) ?></button>
           </form>

@@ -38,7 +38,8 @@
     if (window.history && window.history.replaceState) {
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
     }
-    form.submit();
+    if (typeof form.requestSubmit === "function") { form.requestSubmit(); }
+    else { form.submit(); }
   }
 
   var qrBox = document.querySelector("[data-qr]");

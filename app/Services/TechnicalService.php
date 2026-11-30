@@ -6,6 +6,7 @@ namespace App\Services;
 use App\Core\AppException;
 use App\Core\Database;
 use App\Core\Logger;
+use App\Core\ValidationException;
 use App\Core\Rbac;
 use App\Core\Settings;
 
@@ -32,17 +33,17 @@ final class TechnicalService
     {
         $email = trim(mb_strtolower($email));
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            throw new AppException('val.email');
+            throw new ValidationException([['field' => 'email', 'key' => 'val.email']], ['email' => $email]);
         }
         if (strlen($password) < 12) {
-            throw new AppException('val.password.min');
+            throw new ValidationException([['field' => 'password', 'key' => 'val.password.min']], ['email' => $email]);
         }
         if (!in_array($role, ['mediateur', 'technical_admin'], true)) {
             throw new AppException('val.in');
         }
         $exists = Database::val('SELECT 1 FROM users WHERE email = ?', [$email]);
         if ($exists !== null) {
-            throw new AppException('val.email.unique');
+            throw new ValidationException([['field' => 'email', 'key' => 'val.email.unique']], ['email' => $email]);
         }
         Database::run(
             'INSERT INTO users (email, password_hash, role, full_name) VALUES (?,?,?,?)',
@@ -68,7 +69,7 @@ final class TechnicalService
     public static function resetPassword(int $userId, string $password): void
     {
         if (strlen($password) < 12) {
-            throw new AppException('val.password.min');
+            throw new ValidationException([['field' => 'password', 'key' => 'val.password.min']], []);
         }
         // W-20: bump the session epoch — every live session of this account
         // dies on its next request

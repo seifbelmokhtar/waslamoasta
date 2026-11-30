@@ -30,9 +30,9 @@
       </div>
       <div class="card-body">
         <p class="muted small"><?= e(t('track.center.card.complaint.desc')) ?></p>
-        <form method="post" action="<?= e(url('track/result')) ?>" class="stack" data-prevent-double>
+        <form method="post" action="<?= e(url('track/result')) ?>" class="stack" data-prevent-double data-validate>
           <?= csrf_field() ?>
-          <div class="field mb-0">
+          <div class="field mb-0" data-validate>
             <label for="tc-ref"><?= e(t('home.track.ref')) ?></label>
             <input class="input" id="tc-ref" name="ref" type="text" required autocomplete="off"
                    pattern="[A-Za-z]{2}-[0-9]{4}-[0-9]{6}">
@@ -54,9 +54,9 @@
       </div>
       <div class="card-body">
         <p class="muted small"><?= e(t('track.center.card.reception.desc')) ?></p>
-        <form method="post" action="<?= e(url('track/result')) ?>" class="stack" data-prevent-double>
+        <form method="post" action="<?= e(url('track/result')) ?>" class="stack" data-prevent-double data-validate>
           <?= csrf_field() ?>
-          <div class="field mb-0">
+          <div class="field mb-0" data-validate>
             <label for="tr-ref"><?= e(t('home.track.ref')) ?></label>
             <input class="input" id="tr-ref" name="ref" type="text" required autocomplete="off"
                    pattern="[A-Za-z]{2}-[0-9]{4}-[0-9]{6}">

@@ -6,7 +6,7 @@
   <h1><?= e(t('recep.title')) ?></h1>
   <p class="muted"><?= e(t('recep.lead')) ?></p>
 
-  <form method="post" action="" novalidate data-prevent-double>
+  <form method="post" action="" novalidate data-prevent-double data-validate>
     <?= csrf_field() ?>
     <div class="field">
       <label for="subject"><?= e(t('recep.subject')) ?></label>

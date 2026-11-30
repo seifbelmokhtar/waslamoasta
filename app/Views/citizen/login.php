@@ -5,7 +5,7 @@
   <div class="card auth-card">
     <div class="card-head"><h1 class="h2"><?= e(t('auth.login.title')) ?></h1></div>
     <div class="card-body">
-      <form method="post" action="" novalidate>
+      <form method="post" action="" novalidate data-validate>
         <?= csrf_field() ?>
         <div class="field">
           <label for="email"><?= e(t('auth.login.email')) ?></label>

@@ -24,10 +24,24 @@ final class ReceptionService
             'contact_name' => 'max:120',
             'contact_phone' => 'max:30',
             'contact_email' => 'email|max:190',
+            'reception_mode' => 'in:general,linked',
             'linked_ref' => 'ref',
         ]);
         if ($errors !== []) {
             throw new ValidationException($errors, $input);
+        }
+        $mode = (string) ($input['reception_mode'] ?? 'general');
+        if ($mode === 'linked') {
+            $linkedErrors = [];
+            if (($input['linked_ref'] ?? '') === '') {
+                $linkedErrors[] = ['field' => 'linked_ref', 'key' => 'val.required'];
+            }
+            if (($input['linked_secret'] ?? '') === '') {
+                $linkedErrors[] = ['field' => 'linked_secret', 'key' => 'val.required'];
+            }
+            if ($linkedErrors !== []) {
+                throw new ValidationException($linkedErrors, $input);
+            }
         }
         $contactName = ($input['contact_name'] ?? '') !== '' ? (string) $input['contact_name'] : null;
         if ($userId === null && $contactName === null) {
@@ -84,7 +98,7 @@ final class ReceptionService
         $dt = self::normalizeDateTime($scheduledAt);
         // W-25: never propose a slot in the past
         if (strtotime($dt) <= time()) {
-            throw new AppException('val.date.past');
+            throw new ValidationException([['field' => 'scheduled_at', 'key' => 'val.date.past']], ['scheduled_at' => $scheduledAt]);
         }
         $previousId = Database::val(
             'SELECT id FROM appointments

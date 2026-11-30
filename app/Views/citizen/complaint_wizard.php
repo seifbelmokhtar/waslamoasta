@@ -33,9 +33,10 @@ $stepLabels = [
         data-msg-step="<?= e(t('wizard.step.of')) ?>"
         data-msg-files="<?= e(t('wizard.summary.files')) ?>"
         data-msg-voice-consent="<?= e(t('voice.error.consent')) ?>"
-        data-msg-duration="<?= e(t('voice.summary.duration')) ?>">
+        data-msg-duration="<?= e(t('voice.summary.duration')) ?>" data-validate>
 
     <?= csrf_field() ?>
+    <input type="hidden" name="form_step" value="<?= (int) form_step() ?>">
 
     <div class="wizard">
       <ol class="wizard-progress" data-wizard-progress aria-label="<?= e(t('wizard.progress')) ?>">
@@ -86,7 +87,7 @@ $stepLabels = [
                   </div>
                   <div class="field">
                     <label for="psecret"><?= e(t('complaint.parent_secret')) ?></label>
-                    <input class="input" id="psecret" name="parent_secret" type="password" autocomplete="off">
+                    <input class="input" id="psecret" name="parent_secret" type="password" autocomplete="off" data-required-on-show="1">
                     <p class="hint muted small"><?= e(t('complaint.parent.file_help')) ?></p>
                   </div>
                 </div>
@@ -161,7 +162,7 @@ $stepLabels = [
             </div>
             <div class="field">
               <label for="subject"><?= e(t('complaint.subject')) ?></label>
-              <input class="input" id="subject" name="subject" type="text" required data-summary="subject">
+              <input class="input" id="subject" name="subject" type="text" data-summary="subject">
             </div>
             <div class="field">
               <label for="desc"><?= e(t('complaint.description')) ?></label>

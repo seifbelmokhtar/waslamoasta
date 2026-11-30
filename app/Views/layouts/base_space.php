@@ -8,6 +8,7 @@
 
 $themeSpace = ($space === 'technical_admin') ? 'technical' : $space;
 
+use App\Core\FormState;
 use App\Core\Lang;
 use App\Core\View;
 
@@ -33,6 +34,22 @@ $spaceTitle = [
 <title><?= e($pageTitle) ?> Â· <?= e(t('app.name')) ?></title>
 <link rel="stylesheet" href="assets/css/tokens.css">
 <link rel="stylesheet" href="assets/css/app.css">
+<script type="application/json" id="wasla-form-messages"><?= json_encode([
+    'val.required' => t('val.required'),
+    'val.email' => t('val.email'),
+    'val.min' => t('val.min'),
+    'val.max' => t('val.max'),
+    'val.int' => t('val.int'),
+    'val.date' => t('val.date'),
+    'val.in' => t('val.in'),
+    'val.ref_format' => t('val.ref_format'),
+    'val.pattern' => t('val.pattern'),
+    'val.reason.required' => t('val.reason.required'),
+    'val.slot.unavailable' => t('val.slot.unavailable'),
+    'val.voice.consent' => t('val.voice.consent'),
+    'val.voice.duration' => t('val.voice.duration'),
+    'verify.invalid' => t('verify.invalid'),
+], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
 </head>
 <body>
 <a class="skip-link" href="#main"><?= e(t('nav.menu')) ?></a>
@@ -51,10 +68,14 @@ $spaceTitle = [
 <?php foreach (\App\Core\Session::takeFlash() as $__f): ?>
       <div class="flash flash-<?= e($__f['type']) ?>" role="alert"><?= e(t($__f['key'])) ?></div>
 <?php endforeach; ?>
+<script type="application/json" id="wasla-form-errors"><?= json_encode(\App\Core\FormState::errors(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
+<script type="application/json" id="wasla-form-old"><?= json_encode(\App\Core\FormState::allOld(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
 <?php require $__page; ?>
+<?php \App\Core\FormState::clear(); ?>
     </main>
   </div>
 </div>
+<script src="assets/js/forms.js" defer></script>
 <script src="assets/js/app.js" defer></script>
 </body>
 </html>

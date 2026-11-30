@@ -63,6 +63,17 @@ final class FormState
         return is_scalar($value) ? (string) $value : null;
     }
 
+    /** @return array<string,mixed> */
+    public static function allOld(): array
+    {
+        $out = [];
+        foreach (self::state()['old'] ?? [] as $key => $value) {
+            if (preg_match('/(password|secret|_csrf|voice|token)/i', (string) $key) === 1) { continue; }
+            $out[$key] = is_scalar($value) ? (string) $value : $value;
+        }
+        return $out;
+    }
+
     public static function step(): int
     {
         return (int) (self::state()['step'] ?? 0);

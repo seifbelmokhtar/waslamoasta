@@ -5,9 +5,11 @@ namespace App\Controllers\Mediateur;
 
 use App\Core\AppException;
 use App\Core\Csrf;
+use App\Core\FormState;
 use App\Core\Response;
 use App\Core\Rbac;
 use App\Core\Session;
+use App\Core\ValidationException;
 use App\Core\View;
 use App\Services\AdminService;
 use App\Services\MediateurService;
@@ -50,6 +52,11 @@ final class ReviewController
                 default: throw new AppException('val.in');
             }
             Session::flash(['type' => 'ok', 'key' => 'c.save']);
+        } catch (ValidationException $e) {
+            FormState::setErrors($e->errors);
+            FormState::setOld($_POST);
+            FormState::setStep((int) ($_POST['form_step'] ?? 0));
+            Session::flash(['type' => 'err', 'key' => $e->errors[0]['key'] ?? 'val.required']);
         } catch (AppException $e) {
             Session::flash(['type' => 'err', 'key' => $e->langKey]);
         }

@@ -64,7 +64,7 @@ $status = (string) $record['status'];
       <?php endif; ?>
       <a class="btn btn-ghost ms-auto" href="<?= e(url('med/review') . '&id=' . (int) $record['id']) ?>"><?= e(t('med.review.title')) ?> →</a>
     </div>
-    <form class="mt-4" method="post" action=""> <?= csrf_field() ?>
+    <form class="mt-4" method="post" action="" data-validate> <?= csrf_field() ?>
       <input type="hidden" name="id" value="<?= e((string) $record['id']) ?>">
       <input type="hidden" name="action" value="save_note">
       <div class="field">

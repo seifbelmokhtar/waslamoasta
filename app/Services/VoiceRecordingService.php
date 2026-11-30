@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Core\AppException;
+use App\Core\ValidationException;
 use App\Core\Database;
 use App\Core\Logger;
 
@@ -14,14 +15,14 @@ final class VoiceRecordingService
     public static function store(array $file, string $entityType, int $entityId, ?int $userId, bool $consent, ?int $duration): array
     {
         if (!$consent) {
-            throw new AppException('val.voice.consent');
+            throw new ValidationException([['field' => 'voice', 'key' => 'val.voice.consent']], []);
         }
         $allowed = ['complaint', 'register_report', 'reception_request', 'identity_disclosure_report'];
         if (!in_array($entityType, $allowed, true)) {
             throw new AppException('val.in');
         }
         if ($duration !== null && ($duration < 1 || $duration > 600)) {
-            throw new AppException('val.voice.duration');
+            throw new ValidationException([['field' => 'voice', 'key' => 'val.voice.duration']], []);
         }
         $ownerType = $entityType === 'identity_disclosure_report' ? 'complaint' : $entityType;
         if ($entityType === 'identity_disclosure_report') {
@@ -30,7 +31,7 @@ final class VoiceRecordingService
         }
         $planned = UploadService::plan($file, $ownerType, false);
         if ($planned === []) {
-            throw new AppException('val.required');
+            throw new ValidationException([['field' => 'voice', 'key' => 'val.required']], []);
         }
         $attachmentId = UploadService::storePlanned($planned, $ownerType, $entityId, $userId);
         $existing = Database::one('SELECT id FROM voice_recordings WHERE attachment_id=?', [$attachmentId]);

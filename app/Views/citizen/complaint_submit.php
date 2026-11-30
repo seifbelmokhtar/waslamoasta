@@ -12,7 +12,7 @@
   <h1><?= e(t('complaint.title')) ?></h1>
   <p class="muted"><?= e(t('complaint.lead')) ?></p>
 
-  <form method="post" action="" enctype="multipart/form-data" novalidate data-prevent-double>
+  <form method="post" action="" enctype="multipart/form-data" novalidate data-prevent-double data-validate>
     <?= csrf_field() ?>
     <div class="grid grid-2">
       <fieldset class="field">

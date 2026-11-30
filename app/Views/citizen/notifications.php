@@ -47,7 +47,7 @@
     <?php endforeach; ?>
   </div>
   <?php if ($rows !== []): ?>
-  <form class="flex end mt-4" method="post" action="" data-prevent-double> <?= csrf_field() ?>
+  <form class="flex end mt-4" method="post" action="" data-prevent-double data-validate> <?= csrf_field() ?>
     <button class="btn btn-ghost btn-sm" type="submit" data-prevent-double><?= e(t('notif.mark_read')) ?></button>
   </form>
   <?php endif; ?>

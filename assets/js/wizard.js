@@ -136,6 +136,8 @@
       if (nextBtn) { nextBtn.hidden = current === steps.length - 1; }
       if (submitBtn) { submitBtn.hidden = current !== steps.length - 1; }
       if (current === steps.length - 1) { writeSummary(); }
+      var stepField = form.querySelector('input[name="form_step"]');
+      if (stepField) { stepField.value = current; }
       hideError();
     }
 
@@ -156,16 +158,22 @@
 
     function validate(step) {
       hideError();
-      var bad = invalidFields(step);
       var voiceInput = form.querySelector('input[name="voice"]');
       if (voiceInput && step.contains(voiceInput) && voiceInput.files && voiceInput.files.length > 0) {
         var consent = form.querySelector('input[name="voice_consent"]');
         var voiceCheck = form.querySelector("[data-voice-consent-check]");
         if ((!consent || consent.value !== "1") && voiceCheck && !voiceCheck.checked) {
           showError(form.getAttribute("data-msg-voice-consent") || "", voiceCheck);
+          if (window.WASLA && typeof window.WASLA.showFieldError === "function") {
+            window.WASLA.showFieldError(voiceCheck, form.getAttribute("data-msg-voice-consent") || "val.required");
+          }
           return false;
         }
       }
+      if (window.WASLA && typeof window.WASLA.validateStep === "function") {
+        return window.WASLA.validateStep(step);
+      }
+      var bad = invalidFields(step);
       if (bad.length > 0) { showError(msgFix, bad[0]); return false; }
       return true;
     }
@@ -195,7 +203,12 @@
       if (!validate(steps[current])) { ev.preventDefault(); }
     });
 
+    window.WASLA_WIZARD = { show: show };
     show(0);
+    var initialStep = parseInt(form.getAttribute("data-form-step") || "0", 10);
+    if (!isNaN(initialStep) && initialStep > 0 && initialStep < steps.length) {
+      show(initialStep);
+    }
   }
 
   /* ── Voice recorder ──────────────────────────────────────────────── */

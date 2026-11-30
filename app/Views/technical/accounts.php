@@ -44,7 +44,7 @@
 <div class="card mt-4">
   <div class="card-head"><h2><?= e(t('tech.accounts.create')) ?></h2></div>
   <div class="card-body">
-    <form method="post" action=""> <?= csrf_field() ?>
+    <form method="post" action="" data-validate> <?= csrf_field() ?>
       <input type="hidden" name="action" value="create">
       <div class="grid grid-4">
         <div class="field"><label><?= e(t('auth.login.email')) ?></label><input class="input" type="email" name="email" required></div>
@@ -65,7 +65,7 @@
 <div class="card mt-4">
   <div class="card-head"><h2><?= e(t('tech.accounts.reset_pw')) ?></h2></div>
   <div class="card-body">
-    <form method="post" action=""> <?= csrf_field() ?>
+    <form method="post" action="" data-validate> <?= csrf_field() ?>
       <input type="hidden" name="action" value="reset">
       <div class="grid grid-2">
         <div class="field"><label for="reset-account"><?= e(t('auth.login.email')) ?></label>

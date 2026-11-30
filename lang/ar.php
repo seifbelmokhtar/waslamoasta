@@ -395,6 +395,13 @@ return [
 
     // ── validation & runtime errors (Phase 4) ──
     'val.required' => 'هذا الحقل إلزامي',
+    'val.pattern' => 'صيغة الإدخال غير صحيحة',
+    'val.reason.required' => 'سبب الرفض إلزامي',
+    'val.slot.unavailable' => 'هذا الموعد غير متاح',
+    'val.voice.consent' => 'يجب الموافقة على تسجيل الصوت',
+    'val.voice.duration' => 'مدة التسجيل غير صحيحة',
+    'val.capacity.max' => 'السعة القصوى 50',
+    'verify.invalid' => 'رمز التحقق غير صالح',
     'val.email' => 'صيغة البريد الإلكتروني غير صحيحة',
     'val.min' => 'القيمة أقصر من الحد الأدنى المطلوب',
     'val.max' => 'القيمة أطول من الحد الأقصى المسموح',

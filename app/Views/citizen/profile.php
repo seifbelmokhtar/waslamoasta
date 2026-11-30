@@ -7,7 +7,7 @@ $p = $profile ?? [];
   <h1><?= e(t('profile.title')) ?></h1>
   <p class="muted"><?= e(t('profile.lead')) ?></p>
 
-  <form method="post" action="" class="card"><div class="card-body">
+  <form method="post" action="" class="card" data-validate><div class="card-body">
     <?= csrf_field() ?>
     <div class="grid grid-2">
       <div class="field">

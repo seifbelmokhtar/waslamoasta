@@ -18,14 +18,14 @@ final class AccountService
     {
         $email = trim(mb_strtolower($email));
         if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-            throw new AppException('val.email');
+            throw new ValidationException([['field' => 'email', 'key' => 'val.email']], ['email' => $email]);
         }
         if (strlen($password) < 12) {
-            throw new AppException('val.password.min');
+            throw new ValidationException([['field' => 'password', 'key' => 'val.password.min']], ['email' => $email]);
         }
         $exists = Database::val('SELECT 1 FROM users WHERE email = ?', [$email]);
         if ($exists !== null) {
-            throw new AppException('val.email.unique');
+            throw new ValidationException([['field' => 'email', 'key' => 'val.email.unique']], ['email' => $email]);
         }
         $id = Database::transaction(static function () use ($email, $password, $fullName): int {
             Database::run(

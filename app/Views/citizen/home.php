@@ -67,9 +67,9 @@
     <div class="card-body">
       <p class="muted"><?= e(t('home.track.desc')) ?> <?= e(t('track.lead')) ?></p>
       <?php /* TRK-02..06: the secret travels in the POST body, never in the URL. */ ?>
-      <form method="post" action="<?= e(url('track/result')) ?>" class="filters" data-prevent-double>
+      <form method="post" action="<?= e(url('track/result')) ?>" class="filters" data-prevent-double data-validate>
         <?= csrf_field() ?>
-        <div class="field">
+        <div class="field" data-validate>
           <label for="track-ref"><?= e(t('home.track.ref')) ?></label>
           <input class="input" id="track-ref" name="ref" type="text"
                  pattern="[A-Za-z]{2}-[0-9]{4}-[0-9]{6}" title="WS-AAAA-000000"

@@ -395,6 +395,13 @@ return [
 
     // ── validation & runtime errors (Phase 4) ──
     'val.required' => 'Ce champ est obligatoire',
+    'val.pattern' => 'Format invalide',
+    'val.reason.required' => 'Le motif du rejet est obligatoire',
+    'val.slot.unavailable' => 'Ce créneau n’est pas disponible',
+    'val.voice.consent' => 'Le consentement au dépôt vocal est obligatoire',
+    'val.voice.duration' => 'Durée d’enregistrement invalide',
+    'val.capacity.max' => 'Capacité maximale : 50',
+    'verify.invalid' => 'Jeton de vérification invalide',
     'val.email' => 'Format d\'adresse e-mail invalide',
     'val.min' => 'Valeur inférieure au minimum requis',
     'val.max' => 'Valeur supérieure au maximum autorisé',

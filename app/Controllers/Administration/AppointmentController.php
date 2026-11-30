@@ -5,6 +5,8 @@ namespace App\Controllers\Administration;
 
 use App\Core\AppException;
 use App\Core\Csrf;
+use App\Core\FormState;
+use App\Core\ValidationException;
 use App\Core\Database;
 use App\Core\Logger;
 use App\Core\Rbac;
@@ -50,9 +52,13 @@ final class AppointmentController
             if ($action === 'create_slot') {
                 $at = (string) ($_POST['slot_at'] ?? '');
                 if (strtotime($at) <= time()) {
-                    throw new AppException('val.date.past');
+                    throw new ValidationException([['field' => 'slot_at', 'key' => 'val.date.past']], ['slot_at' => $at]);
                 }
-                $params = [date('Y-m-d H:i:s', strtotime($at)), (string) ($_POST['location'] ?? ''), max(1, (int) ($_POST['capacity'] ?? 1)), $actor];
+                $capacity = max(1, (int) ($_POST['capacity'] ?? 1));
+                if ($capacity > 50) {
+                    throw new ValidationException([['field' => 'capacity', 'key' => 'val.capacity.max']], ['capacity' => $_POST['capacity'] ?? '']);
+                }
+                $params = [date('Y-m-d H:i:s', strtotime($at)), (string) ($_POST['location'] ?? ''), $capacity, $actor];
                 $upsert = Database::driver() === 'pgsql'
                     ? 'INSERT INTO appointment_slots (slot_at, location, capacity, created_by) VALUES (?,?,?,?)
                        ON CONFLICT (slot_at) DO UPDATE SET location=EXCLUDED.location, capacity=EXCLUDED.capacity, is_active=1'
@@ -86,6 +92,11 @@ final class AppointmentController
                 throw new AppException('val.in');
             }
             Session::flash(['type' => 'ok', 'key' => 'c.save']);
+        } catch (ValidationException $e) {
+            FormState::setErrors($e->errors);
+            FormState::setOld($_POST);
+            FormState::setStep((int) ($_POST['form_step'] ?? 0));
+            Session::flash(['type' => 'err', 'key' => $e->errors[0]['key'] ?? 'val.required']);
         } catch (AppException $e) {
             Session::flash(['type' => 'err', 'key' => $e->langKey]);
         }
@@ -95,7 +106,7 @@ final class AppointmentController
     private static function reschedule(int $requestId, int $actor, string $scheduledAt, ?string $location): void
     {
         if ($requestId <= 0 || strtotime($scheduledAt) <= time()) {
-            throw new AppException('val.date.past');
+            throw new ValidationException([['field' => 'scheduled_at', 'key' => 'val.date.past']], ['scheduled_at' => $scheduledAt]);
         }
         $req = Database::one('SELECT id,status FROM reception_requests WHERE id=?', [$requestId]);
         if ($req === null || !in_array($req['status'], ['CONFIRMED', 'SCHEDULED', 'PROPOSED_ALTERNATIVE'], true)) {

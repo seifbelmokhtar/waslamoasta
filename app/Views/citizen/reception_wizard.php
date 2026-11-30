@@ -27,9 +27,10 @@ $stepLabels = [
         data-msg-fix="<?= e(t('wizard.error.fix')) ?>"
         data-msg-confirm="<?= e(t('wizard.error.confirm')) ?>"
         data-msg-step="<?= e(t('wizard.step.of')) ?>"
-        data-msg-files="<?= e(t('wizard.summary.files')) ?>">
+        data-msg-files="<?= e(t('wizard.summary.files')) ?>" data-validate>
 
     <?= csrf_field() ?>
+    <input type="hidden" name="form_step" value="<?= (int) form_step() ?>">
 
     <div class="wizard">
       <ol class="wizard-progress wizard-progress--five" data-wizard-progress aria-label="<?= e(t('wizard.progress')) ?>">
@@ -72,11 +73,11 @@ $stepLabels = [
                 <div class="grid grid-2">
                   <div class="field">
                     <label for="linkref"><?= e(t('reception.linked_ref')) ?></label>
-                    <input class="input" id="linkref" name="linked_ref" type="text" placeholder="WS-2026-…" data-summary="linked_ref">
+                    <input class="input" id="linkref" name="linked_ref" type="text" placeholder="WS-2026-…" data-summary="linked_ref" data-required-on-show="1">
                   </div>
                   <div class="field">
                     <label for="linksecret"><?= e(t('reception.linked_secret')) ?></label>
-                    <input class="input" id="linksecret" name="linked_secret" type="password" autocomplete="off">
+                    <input class="input" id="linksecret" name="linked_secret" type="password" autocomplete="off" data-required-on-show="1">
                   </div>
                 </div>
               </div>

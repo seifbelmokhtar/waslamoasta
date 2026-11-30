@@ -5,10 +5,10 @@
   <h1><?= e(t('track.title')) ?></h1>
   <p class="muted"><?= e(t('track.lead')) ?></p>
   <!-- POST-only tracking (audit fix): the secret never travels in a URL -->
-  <form method="post" action="<?= e(url('track/result')) ?>" class="card" id="tform">
+  <form method="post" action="<?= e(url('track/result')) ?>" class="card" id="tform" data-validate>
     <div class="card-body">
       <?= \App\Core\Csrf::field() ?>
-      <div class="grid grid-2">
+      <div class="grid grid-2" data-validate>
         <div class="field">
           <label for="tref"><?= e(t('home.track.ref')) ?></label>
           <input class="input" id="tref" name="ref" type="text" autocomplete="off" required pattern="WS-\d{4}-\d{6}">

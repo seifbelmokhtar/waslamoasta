@@ -7,7 +7,7 @@
   <h1><?= e(t('regrep.title')) ?></h1>
   <p class="muted"><?= e(t('regrep.lead')) ?></p>
 
-  <form method="post" action="" enctype="multipart/form-data" novalidate data-prevent-double>
+  <form method="post" action="" enctype="multipart/form-data" novalidate data-prevent-double data-validate>
     <?= csrf_field() ?>
     <div class="field">
       <label for="administration_name"><?= e(t('regrep.administration')) ?></label>
