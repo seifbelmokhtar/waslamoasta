@@ -77,6 +77,25 @@
   --err-700: #b3261e;  --err-100: #fef2f2;
   --info-700: #3172b5; --info-100: #eff6ff;
 
+  /* ── Semantic aliases and extracted literals ── */
+  --white: #ffffff;
+  --on-color: var(--white);
+  --on-color-border: rgba(255,255,255,.4);
+
+  --space-admin-accent: var(--info-700);
+  --space-admin-accent-deep: #275d92;
+
+  --space-technical-bg: #16211c;
+  --space-technical-border: #24332b;
+  --space-technical-fg: #cfd8d2;
+  --space-technical-muted: #6e7f76;
+
+  --danger-hover: #8f1d16;
+  --console-ok: #7fc79b;
+  --console-err: #ff9b8f;
+  --flash-ok-ink: #14532d;
+  --surface-2-fallback: #f6f4ee;
+
   /* ── Typography ── */
   --font-ar-body: "Noto Naskh Arabic", "Traditional Arabic", serif;
   --font-ar-head: "Noto Kufi Arabic", "Noto Naskh Arabic", sans-serif;
