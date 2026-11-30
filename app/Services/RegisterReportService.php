@@ -6,6 +6,7 @@ namespace App\Services;
 use App\Core\AppException;
 use App\Core\Database;
 use App\Core\Logger;
+use App\Core\ValidationException;
 
 /**
  * RegisterReportService — register-availability statements (C-05, BR-03/04)
@@ -29,7 +30,7 @@ final class RegisterReportService
             'occurred_on' => 'date',
         ]);
         if ($errors !== []) {
-            throw new AppException($errors[0]['key']);
+            throw new ValidationException($errors, $input);
         }
         $isAnonymous = ($input['anonymity'] ?? 'anonymous') === 'anonymous';
         $contactName = $isAnonymous ? null : ($input['contact_name'] ?? null);

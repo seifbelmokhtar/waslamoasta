@@ -7,6 +7,7 @@ use App\Core\AppException;
 use App\Core\Database;
 use App\Core\Logger;
 use App\Core\Rbac;
+use App\Core\ValidationException;
 
 /**
  * ComplaintService — submission and reading of complaints / additional
@@ -35,7 +36,7 @@ final class ComplaintService
             'parent_secret' => 'max:64',
         ]);
         if ($errors !== []) {
-            throw new AppException($errors[0]['key']);
+            throw new ValidationException($errors, $input);
         }
 
         $type = Database::one(

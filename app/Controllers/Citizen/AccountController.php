@@ -4,10 +4,12 @@ declare(strict_types=1);
 namespace App\Controllers\Citizen;
 
 use App\Core\Csrf;
+use App\Core\FormState;
 use App\Core\Response;
 use App\Core\Rbac;
 use App\Core\Session;
 use App\Core\Validator;
+use App\Core\ValidationException;
 use App\Core\View;
 use App\Services\AccountService;
 use App\Services\NotificationService;
@@ -75,8 +77,15 @@ final class AccountController
         ]);
         try {
             AccountService::updateProfile(Rbac::userId(), $input);
+        } catch (ValidationException $e) {
+            FormState::setErrors($e->errors);
+            FormState::setOld($_POST);
+            FormState::setStep((int) ($_POST['form_step'] ?? 0));
+            Session::flash(['type' => 'err', 'key' => $e->errors[0]['key'] ?? 'val.required']);
+            Response::redirect(url('profile'));
         } catch (\App\Core\AppException $e) {
             Session::flash(['type' => 'err', 'key' => $e->langKey]);
+            Response::redirect(url('profile'));
         }
         Session::flash(['type' => 'ok', 'key' => 'profile.save']);
         Response::redirect(url('profile'));

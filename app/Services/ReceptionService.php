@@ -6,6 +6,7 @@ namespace App\Services;
 use App\Core\AppException;
 use App\Core\Database;
 use App\Core\Logger;
+use App\Core\ValidationException;
 
 /**
  * ReceptionService — reception requests (C-06) and appointment decisions
@@ -26,7 +27,7 @@ final class ReceptionService
             'linked_ref' => 'ref',
         ]);
         if ($errors !== []) {
-            throw new AppException($errors[0]['key']);
+            throw new ValidationException($errors, $input);
         }
         $contactName = ($input['contact_name'] ?? '') !== '' ? (string) $input['contact_name'] : null;
         if ($userId === null && $contactName === null) {

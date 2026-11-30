@@ -5,10 +5,12 @@ namespace App\Controllers\Citizen;
 
 use App\Core\AppException;
 use App\Core\Csrf;
+use App\Core\FormState;
 use App\Core\Response;
 use App\Core\Rbac;
 use App\Core\Session;
 use App\Core\Validator;
+use App\Core\ValidationException;
 use App\Core\View;
 use App\Services\ComplaintService;
 use App\Services\NotificationService;
@@ -58,6 +60,12 @@ final class ComplaintController
             } catch (\Throwable $e) {
                 \App\Core\Logger::toFile('fatal', 'receipt generation failed: ' . $e->getMessage());
             }
+        } catch (ValidationException $e) {
+            FormState::setErrors($e->errors);
+            FormState::setOld($_POST);
+            FormState::setStep((int) ($_POST['form_step'] ?? 0));
+            Session::flash(['type' => 'err', 'key' => $e->errors[0]['key'] ?? 'val.required']);
+            Response::redirect(url('complaint/submit'));
         } catch (AppException $e) {
             Session::flash(['type' => 'err', 'key' => $e->langKey]);
             Response::redirect(url('complaint/submit'));

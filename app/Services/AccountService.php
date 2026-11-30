@@ -6,6 +6,7 @@ namespace App\Services;
 use App\Core\AppException;
 use App\Core\Database;
 use App\Core\Logger;
+use App\Core\ValidationException;
 
 /**
  * AccountService — citizen registration (C-02) and optional profile (C-12,
@@ -48,7 +49,7 @@ final class AccountService
             'phone' => 'max:30',
         ]);
         if ($errors !== []) {
-            throw new AppException($errors[0]['key']);
+            throw new ValidationException($errors, $input);
         }
         Database::run(
             'UPDATE citizen_profiles SET
