@@ -6,6 +6,7 @@ declare(strict_types=1);
  * e() is the ONLY way views output dynamic data (SEC-04).
  */
 
+use App\Core\FormState;
 use App\Core\Lang;
 
 /** Escape for HTML output (SEC-04). */
@@ -37,6 +38,27 @@ function csrf_field(): string
         return \App\Core\Csrf::field();
     }
     return '<input type="hidden" name="_csrf" value="">';
+}
+
+/** Inline error markup for one field, when a server-side error exists. */
+function field_error(string $field): string
+{
+    $errors = FormState::errors($field);
+    if ($errors === []) { return ''; }
+    $message = t((string) ($errors[0]['key'] ?? 'val.required'));
+    return '<span class="field-error" id="err-' . e($field) . '" role="alert">' . e($message) . '</span>';
+}
+
+/** Previously submitted, non-secret value for a field. */
+function old_value(string $field, string $default = ''): string
+{
+    return FormState::old($field) ?? $default;
+}
+
+/** Wizard step recorded with the failed submission. */
+function form_step(): int
+{
+    return FormState::step();
 }
 
 /** Locale-aware label from a *_ar / *_fr column pair (INTL-01). */
